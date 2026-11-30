@@ -57,7 +57,7 @@ export default function BacaMateriPage() {
   }, [id]);
 
   const nama = useMemo(() => namaBerkas(materi), [materi]);
-  const { status, info, unduh, tutup } = useUnduh(materi?.id, nama);
+  const { status, info, unduh, tutup, pesanGagal } = useUnduh(materi?.id, nama);
   const mengunduh = status === "downloading";
 
   const linkKembali = materi
@@ -154,7 +154,12 @@ export default function BacaMateriPage() {
           </>
         )}
       </div>
-      <DownloadToast status={status} info={info} onTutup={tutup} />
+      <DownloadToast
+        status={status}
+        info={info}
+        pesan={pesanGagal}
+        onTutup={tutup}
+      />
     </StudentLayout>
   );
 }

@@ -10306,6 +10306,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
 .bm-side-list { display: flex; flex-direction: column; gap: calc(var(--u) * 16); max-height: calc(var(--u) * 720); overflow-y: auto; }
 .bm-side-kosong { margin: 0; font-size: calc(var(--u) * 15); color: #858585; }
 .bm-side-item {
+  flex: none;
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 14);
@@ -10316,11 +10317,34 @@ button[aria-label^="Hapus materi"]:focus-visible {
   color: inherit;
   text-decoration: none;
 }
-.bm-side-item:hover { border-color: #55b5ef; }
+.bm-side-item:hover { 
+  border-color: #55b5ef;
+  text-decoration: none; 
+}
 .bm-side-item.aktif { border-color: #55b5ef; background: #eef8fd; }
 .bm-side-teks { display: flex; flex-direction: column; min-width: 0; }
-.bm-side-teks strong { font-size: calc(var(--u) * 17); font-weight: 600; line-height: calc(var(--u) * 24); color: #404040; overflow-wrap: anywhere; }
-.bm-side-teks small { font-size: calc(var(--u) * 14); color: #858585; overflow-wrap: anywhere; }
+
+.bm-side-teks strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: calc(var(--u) * 17);
+  font-weight: 600;
+  line-height: calc(var(--u) * 24);
+  color: #404040;
+  overflow-wrap: anywhere;
+}
+
+.bm-side-teks small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--u) * 14);
+  color: #858585;
+}
 
 /* [12] POPUP / TOAST UNDUHAN (berhasil & gagal) */
 .bm-toast {
