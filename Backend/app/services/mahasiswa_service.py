@@ -11,7 +11,7 @@ from app.schemas.mahasiswa import MahasiswaCreateRequest, MahasiswaUpdateRequest
 from app.services import file_service
 
 # Field yang boleh dikosongkan (diset NULL) bila dikirim sebagai null
-BOLEH_KOSONG = {"angkatan"}
+BOLEH_KOSONG = {"angkatan", "email"}
 
 
 def _nim_sudah_ada() -> HTTPException:
@@ -63,12 +63,18 @@ def get_mahasiswa(db: Session, id: int) -> Pengguna:
     return mhs
 
 
+def _email_sudah_ada() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email sudah dipakai")
+
+
 def tambah_mahasiswa(db: Session, data: MahasiswaCreateRequest) -> Pengguna:
     if crud_pengguna.get_by_nomor_induk(db, data.nomor_induk):
         raise _nim_sudah_ada()
+    if data.email and crud_pengguna.get_by_email(db, data.email):
+        raise _email_sudah_ada()
     try:
         return crud_mhs.create(db, data.model_dump())
-    except IntegrityError:  # dua permintaan bersamaan dengan NIM yang sama
+    except IntegrityError:  # dua permintaan bersamaan dengan NIM/email yang sama
         db.rollback()
         raise _nim_sudah_ada() from None
 
@@ -96,6 +102,12 @@ def ubah_mahasiswa(db: Session, id: int, data: MahasiswaUpdateRequest) -> Penggu
                 )
             if crud_pengguna.get_by_nomor_induk(db, nim_baru):
                 raise _nim_sudah_ada()
+
+    email_baru = fields.get("email")
+    if email_baru:
+        pemilik = crud_pengguna.get_by_email(db, email_baru)
+        if pemilik is not None and pemilik.id != mhs.id:
+            raise _email_sudah_ada()
 
     try:
         return crud_mhs.update(db, mhs, fields)

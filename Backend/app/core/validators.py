@@ -12,3 +12,15 @@ def validasi_nim(nilai: str) -> str:
     if not POLA_NIM.match(nilai):
         raise ValueError("Format NIM tidak dikenali")
     return nilai
+
+
+# Pemeriksaan bentuk email yang sederhana (tanpa dependensi tambahan).
+POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def validasi_email(nilai: str) -> str:
+    """Rapikan (spasi tepi dibuang, huruf kecil semua) lalu pastikan bentuknya email."""
+    nilai = nilai.strip().lower()
+    if len(nilai) > 255 or not POLA_EMAIL.match(nilai):
+        raise ValueError("Format email tidak valid")
+    return nilai

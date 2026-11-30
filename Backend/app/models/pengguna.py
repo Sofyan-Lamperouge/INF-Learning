@@ -14,6 +14,8 @@ class Pengguna(Base):
     peran: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     nomor_induk: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     nama: Mapped[str] = mapped_column(String(100), nullable=False)
+    # Email untuk reset kata sandi. Kosong = belum diisi admin (reset kata sandi tidak bisa dipakai).
+    email: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     kata_sandi: Mapped[str | None] = mapped_column(String(255), nullable=True)
     angkatan: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # URL foto profil (file di UPLOAD_DIR, dilayani lewat /uploads). Kosong = belum ada foto.
@@ -46,3 +48,17 @@ class SesiLogin(Base):
     dibuat_pada: Mapped[datetime] = mapped_column(DateTime, default=sekarang_utc)
 
     pengguna: Mapped["Pengguna"] = relationship(back_populates="sesi_login")
+
+
+class ResetKataSandi(Base):
+    """Token reset kata sandi sekali pakai. Yang disimpan hanya hash SHA-256 tokennya."""
+
+    __tablename__ = "reset_kata_sandi"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    pengguna_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("pengguna.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    kedaluwarsa_pada: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    dibuat_pada: Mapped[datetime] = mapped_column(DateTime, default=sekarang_utc)
