@@ -31,6 +31,7 @@ export default function MateriMahasiswaPage() {
     aktifId,
     unduh,
     tutup: tutupToast,
+    pesanGagal,
   } = useUnduhDaftar();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
@@ -183,7 +184,12 @@ export default function MateriMahasiswaPage() {
           />
         )}
       </section>
-      <DownloadToast status={statusUnduh} info={infoUnduh} onTutup={tutupToast} />
+      <DownloadToast
+        status={statusUnduh}
+        info={infoUnduh}
+        pesan={pesanGagal}
+        onTutup={tutupToast}
+      />
     </StudentLayout>
   );
 }
