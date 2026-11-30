@@ -52,8 +52,15 @@ function namaDariHeader(cd) {
   return biasa ? biasa[1].trim() : null;
 }
 
-export async function unduhBlob(id, signal) {
+export async function unduhBlob(id, signal, { segar = false } = {}) {
   const token = sesi.getItem('token');
+
+  // Offline: langsung gagal, tidak perlu menunggu timeout.
+  if (segar && typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const err = new Error('Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.');
+    err.code = 'OFFLINE';
+    throw err;
+  }
 
   // Controller sendiri: bisa dibatalkan oleh timeout, dan ikut batal
   // bila signal dari luar (mis. PdfViewer ditutup) dibatalkan.
@@ -79,6 +86,7 @@ export async function unduhBlob(id, signal) {
     const res = await fetch(`${BASE_URL}/materi/${id}/unduh`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       signal: ctrl.signal,
+      cache: segar ? 'no-store' : 'default',
     });
 
     if (!res.ok) {

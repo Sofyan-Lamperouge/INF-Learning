@@ -27,7 +27,7 @@ export default function useUnduh(materiId, namaUnduhan) {
     setStatus('downloading');
     try {
       const mulai = Date.now();
-      const { blob, namaFile } = await unduhBlob(materiId);
+      const { blob, namaFile } = await unduhBlob(materiId, undefined, { segar: true });
       // Tampilkan "Mengunduh..." minimal sebentar agar terlihat
       const sisa = 700 - (Date.now() - mulai);
       if (sisa > 0) await new Promise((r) => setTimeout(r, sisa));

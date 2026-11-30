@@ -32,7 +32,7 @@ export default function useUnduhDaftar() {
     setStatus('downloading');
     try {
       const mulai = Date.now();
-      const { blob, namaFile } = await unduhBlob(materi.id);
+      const { blob, namaFile } = await unduhBlob(materi.id, undefined, { segar: true });
       const sisa = 700 - (Date.now() - mulai); // animasi putar terlihat minimal sebentar
       if (sisa > 0) await new Promise((r) => setTimeout(r, sisa));
       const nama = namaFile || namaBerkas(materi);
