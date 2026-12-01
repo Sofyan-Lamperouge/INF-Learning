@@ -23,6 +23,7 @@ import {
   catatDilihat,
 } from "../../services/bacaMateriService.js";
 import OfficeViewer from "../../components/student/baca/OfficeViewer.jsx";
+import TidakDitemukan from "../../components/common/TidakDitemukan.jsx";
 
 export default function BacaMateriPage() {
   const { id } = useParams();
@@ -30,11 +31,28 @@ export default function BacaMateriPage() {
   const [lainnya, setLainnya] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState("");
+  const [tidakDitemukan, setTidakDitemukan] = useState(false);
+
+  // ID di alamat harus bilangan bulat positif (mis. "31"). "abc", "-1", "1.5" ditolak
+  // di sini, sehingga tidak perlu mengirim request yang pasti gagal (422) ke server.
+  const idValid = /^\d{1,9}$/.test(id ?? "") && Number(id) > 0;
 
   useEffect(() => {
     let batal = false;
-    setMemuat(true);
+    // Kosongkan data materi sebelumnya. Tanpa ini, berpindah dari materi yang valid ke ID
+    // yang tidak valid akan menampilkan pesan error DAN materi lama sekaligus.
+    setMateri(null);
+    setLainnya([]);
     setGalat("");
+    setTidakDitemukan(false);
+
+    if (!idValid) {
+      setMemuat(false);
+      setTidakDitemukan(true);
+      return undefined;
+    }
+
+    setMemuat(true);
     getMateriDetail(id)
       .then((m) => {
         if (batal) return;
@@ -45,19 +63,21 @@ export default function BacaMateriPage() {
           .then((r) => !batal && setLainnya(r.items || []))
           .catch(() => {});
       })
-      .catch(() => {
-        if (!batal) {
-          setGalat("Materi tidak ditemukan atau belum tersedia.");
-          setMemuat(false);
-        }
+      .catch((err) => {
+        if (batal) return;
+        // 404 = materi tidak ada / sudah dihapus / belum terbit -> halaman "tidak ditemukan".
+        // Kegagalan lain (jaringan, server) memakai pesan error biasa, bukan "tidak ditemukan".
+        if (err?.status === 404) setTidakDitemukan(true);
+        else setGalat(err?.message || "Materi gagal dimuat. Silakan coba lagi.");
+        setMemuat(false);
       });
     return () => {
       batal = true;
     };
-  }, [id]);
+  }, [id, idValid]);
 
   const nama = useMemo(() => namaBerkas(materi), [materi]);
-  const { status, info, unduh, tutup, pesanGagal } = useUnduh(materi?.id, nama);
+  const { status, info, unduh, tutup } = useUnduh(materi?.id, nama);
   const mengunduh = status === "downloading";
 
   const linkKembali = materi
@@ -73,6 +93,15 @@ export default function BacaMateriPage() {
           </div>
         )}
 
+        {!memuat && tidakDitemukan && (
+          <TidakDitemukan
+            judul="Materi tidak ditemukan"
+            pesan="Materi yang Anda buka tidak tersedia, sudah dihapus, atau alamatnya tidak valid."
+            tujuan="/materi"
+            label="Kembali ke Materi"
+          />
+        )}
+
         {!memuat && galat && (
           <div className="bm-kosong">
             <p>{galat}</p>
@@ -86,7 +115,7 @@ export default function BacaMateriPage() {
           <>
             <header className="bm-header">
               <Link to={linkKembali} className="bm-kembali">
-                <BackIcon /> Kembali ke {materi.mata_kuliah}
+                <BackIcon /> Kembali ke Semester {materi.semester}
               </Link>
               <div className="bm-header-isi">
                 <FileBadge jenis={materi.jenis} />
@@ -154,12 +183,7 @@ export default function BacaMateriPage() {
           </>
         )}
       </div>
-      <DownloadToast
-        status={status}
-        info={info}
-        pesan={pesanGagal}
-        onTutup={tutup}
-      />
+      <DownloadToast status={status} info={info} onTutup={tutup} />
     </StudentLayout>
   );
 }

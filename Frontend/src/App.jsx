@@ -18,6 +18,7 @@ import MateriMahasiswaPage from "./pages/mahasiswa/MateriMahasiswaPage.jsx";
 import KuisMahasiswaPage from "./pages/mahasiswa/KuisMahasiswaPage.jsx";
 import BacaMateriPage from "./pages/mahasiswa/BacaMateriPage.jsx";
 import ProfilMahasiswaPage from "./pages/mahasiswa/ProfilMahasiswaPage.jsx";
+import TidakDitemukan from "./components/common/TidakDitemukan.jsx";
 
 export default function App() {
   return (
@@ -144,6 +145,21 @@ export default function App() {
           <ProtectedRoute allowedRoles={["mahasiswa"]}>
             <ProfilMahasiswaPage />
           </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="*"
+        element={
+          <main
+            style={{
+              minHeight: "100vh",
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            <TidakDitemukan tujuan="/" label="Ke halaman utama" />
+          </main>
         }
       />
 

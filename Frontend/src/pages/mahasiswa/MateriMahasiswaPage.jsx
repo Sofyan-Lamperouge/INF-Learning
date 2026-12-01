@@ -8,6 +8,11 @@
 //   4. "Lihat" -> buka file + catat progres -> POST /materi/{id}/progres
 //
 // Pilihan disimpan di URL (query string) sehingga tombol Back browser & refresh tetap benar.
+//
+// Penanganan alamat yang tidak valid:
+//   - ?semester=abc / 0 / 99      -> pesan "Semester tidak valid"
+//   - ?semester=5&mk=NamaSalah    -> pesan "Mata kuliah tidak ditemukan" (nama salah atau
+//                                    materinya sudah dihapus)
 
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -16,30 +21,24 @@ import SemesterGrid from "../../components/student/materi/SemesterGrid.jsx";
 import MataKuliahGrid from "../../components/student/materi/MataKuliahGrid.jsx";
 import MateriTable from "../../components/student/materi/MateriTable.jsx";
 import { ArrowLeftIcon } from "../../components/student/materi/MateriIcons.jsx";
+import TidakDitemukan from "../../components/common/TidakDitemukan.jsx";
 import {
   getKategoriSemester,
   getKategoriMataKuliah,
   getMateriMataKuliah,
 } from "../../services/materiMahasiswaService.js";
-import DownloadToast from "../../components/student/baca/DownloadToast.jsx";
-import useUnduhDaftar from "../../components/student/materi/useUnduhDaftar.js";
 
 export default function MateriMahasiswaPage() {
-  const {
-    status: statusUnduh,
-    info: infoUnduh,
-    aktifId,
-    unduh,
-    tutup: tutupToast,
-    pesanGagal,
-  } = useUnduhDaftar();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const semesterParam = Number(params.get("semester"));
+  const semesterRaw = params.get("semester"); // null jika parameter tidak ada
+  const semesterParam = Number(semesterRaw);
   const semester =
     Number.isInteger(semesterParam) && semesterParam >= 1 && semesterParam <= 8
       ? semesterParam
       : null;
+  // Parameter semester ADA tetapi isinya tidak valid (mis. "abc", "0", "99").
+  const semesterTidakValid = semesterRaw !== null && semester === null;
   const mataKuliah = params.get("mk") || "";
 
   const [semesterList, setSemesterList] = useState([]);
@@ -50,6 +49,8 @@ export default function MateriMahasiswaPage() {
   const [loadingMk, setLoadingMk] = useState(false);
   const [loadingMateri, setLoadingMateri] = useState(false);
   const [error, setError] = useState("");
+  // true jika server menjawab sukses, tetapi mata kuliah itu tidak punya materi tersedia.
+  const [mkTidakAda, setMkTidakAda] = useState(false);
 
   // 1) Daftar semester (sekali)
   useEffect(() => {
@@ -60,8 +61,10 @@ export default function MateriMahasiswaPage() {
         if (!active) return;
         setSemesterList(data.items || []);
 
-        // Tanpa pilihan di URL: buka semester pertama yang punya materi (atau semester 1).
-        if (!semester) {
+        // Tanpa parameter semester di URL: buka semester pertama yang punya materi.
+        // (Parameter yang ADA tetapi tidak valid tidak dialihkan diam-diam; lihat
+        //  semesterTidakValid di bawah, yang menampilkan pesan.)
+        if (!semester && semesterRaw === null) {
           const pertama =
             (data.items || []).find((s) => s.total_materi > 0)?.semester || 1;
           setParams({ semester: String(pertama) }, { replace: true });
@@ -95,6 +98,7 @@ export default function MateriMahasiswaPage() {
 
   // 3) Materi pada mata kuliah terpilih
   useEffect(() => {
+    setMkTidakAda(false);
     if (!semester || !mataKuliah) {
       setMateriList([]);
       return undefined;
@@ -104,7 +108,14 @@ export default function MateriMahasiswaPage() {
     setLoadingMateri(true);
     setError("");
     getMateriMataKuliah(semester, mataKuliah)
-      .then((data) => active && setMateriList(data.items || []))
+      .then((data) => {
+        if (!active) return;
+        const items = data.items || [];
+        setMateriList(items);
+        // Sukses tetapi kosong: nama mata kuliah salah, atau seluruh materinya sudah dihapus.
+        // (Kegagalan jaringan/server ditangani .catch di bawah, bukan dianggap "tidak ada".)
+        setMkTidakAda(items.length === 0);
+      })
       .catch((err) => active && setError(err.message))
       .finally(() => active && setLoadingMateri(false));
 
@@ -131,6 +142,22 @@ export default function MateriMahasiswaPage() {
   }
 
   const modeDetail = Boolean(mataKuliah);
+
+  // Parameter semester tidak valid: tampilkan pesan, bukan halaman kosong.
+  if (semesterTidakValid) {
+    return (
+      <StudentLayout>
+        <section className="sm-panel">
+          <TidakDitemukan
+            judul="Semester tidak valid"
+            pesan="Semester pada alamat harus berupa angka 1 sampai 8."
+            tujuan="/materi"
+            label="Lihat semua semester"
+          />
+        </section>
+      </StudentLayout>
+    );
+  }
 
   return (
     <StudentLayout>
@@ -161,29 +188,27 @@ export default function MateriMahasiswaPage() {
             </button>
           )}
           <h2 className="sm-panel-title">
-            {modeDetail ? (
-              <>
-                <span className="sm-panel-title-nama" title={mataKuliah}>
-                  {mataKuliah}
-                </span>
-                <span className="sm-panel-title-suffix">
-                  - Semester {semester}
-                </span>
-              </>
-            ) : (
-              `Mata Kuliah - Semester ${semester ?? ""}`
-            )}
+            {modeDetail
+              ? `${mataKuliah} - Semester ${semester}`
+              : `Mata Kuliah - Semester ${semester ?? ""}`}
           </h2>
         </header>
 
         {modeDetail ? (
-          <MateriTable
-            items={materiList}
-            loading={loadingMateri}
-            onLihat={handleLihat}
-            onUnduh={unduh}
-            aktifId={aktifId}
-          />
+          mkTidakAda ? (
+            <TidakDitemukan
+              judul="Mata kuliah tidak ditemukan"
+              pesan={`"${mataKuliah}" tidak tersedia pada Semester ${semester}. Nama pada alamat mungkin salah, atau materinya sudah dihapus.`}
+              tujuan={`/materi?semester=${semester}`}
+              label={`Kembali ke Semester ${semester}`}
+            />
+          ) : (
+            <MateriTable
+              items={materiList}
+              loading={loadingMateri}
+              onLihat={handleLihat}
+            />
+          )
         ) : (
           <MataKuliahGrid
             semester={semester}
@@ -193,12 +218,6 @@ export default function MateriMahasiswaPage() {
           />
         )}
       </section>
-      <DownloadToast
-        status={statusUnduh}
-        info={infoUnduh}
-        pesan={pesanGagal}
-        onTutup={tutupToast}
-      />
     </StudentLayout>
   );
 }

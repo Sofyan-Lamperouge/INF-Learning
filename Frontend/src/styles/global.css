@@ -9990,6 +9990,30 @@ button[aria-label^="Hapus materi"]:focus-visible {
   border-radius: 50%;
   animation: sm-putar 0.8s linear infinite;
 }
+
+/* Tampilan "tidak ditemukan" */
+.tdk-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 20px;
+  text-align: center;
+}
+.tdk-kode { margin: 0; font-size: 56px; font-weight: 700; line-height: 1; color: #55b5ef; }
+.tdk-judul { margin: 0; font-size: 22px; font-weight: 600; color: #404040; }
+.tdk-pesan { margin: 0; max-width: 460px; line-height: 1.6; color: #858585; overflow-wrap: anywhere; }
+.tdk-aksi {
+  margin-top: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #55b5ef;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tdk-aksi:hover { background: #3fa3de; text-decoration: none; }
+
 @keyframes sm-putar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sm-spin { animation-duration: 2.4s; } }
 
