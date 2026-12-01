@@ -3,7 +3,7 @@
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.core.tautan_file import UrlBerkasOpsional
-from app.schemas.auth import _cek_byte
+from app.schemas.auth import _cek_kata_sandi_baru
 
 
 class FotoProfilResponse(BaseModel):
@@ -19,7 +19,7 @@ class UbahKataSandiRequest(BaseModel):
     @field_validator("kata_sandi_baru", "konfirmasi_kata_sandi_baru")
     @classmethod
     def validasi_byte(cls, v: str) -> str:
-        return _cek_byte(v)
+        return _cek_kata_sandi_baru(v)
 
     @model_validator(mode="after")
     def cek_kata_sandi(self):

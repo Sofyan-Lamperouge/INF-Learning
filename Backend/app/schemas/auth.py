@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.core.tautan_file import UrlBerkasOpsional
-from app.core.validators import validasi_email, validasi_nim
+from app.core.validators import validasi_email, validasi_karakter_kata_sandi, validasi_nim
 
 BATAS_BYTE_KATA_SANDI = 72  # batas bcrypt, dihitung dalam byte (bukan karakter)
 
@@ -14,6 +14,12 @@ def _cek_byte(v: str) -> str:
     if len(v.encode("utf-8")) > BATAS_BYTE_KATA_SANDI:
         raise ValueError("Kata sandi terlalu panjang (maksimal 72 byte)")
     return v
+
+
+def _cek_kata_sandi_baru(v: str) -> str:
+    """Aturan untuk kata sandi BARU (registrasi, reset, ubah). Jangan dipakai di login."""
+    validasi_karakter_kata_sandi(v)
+    return _cek_byte(v)
 
 
 class RegistrasiRequest(BaseModel):
@@ -30,7 +36,7 @@ class RegistrasiRequest(BaseModel):
     @field_validator("kata_sandi", "konfirmasi_kata_sandi")
     @classmethod
     def validasi_byte(cls, v: str | None) -> str | None:
-        return v if v is None else _cek_byte(v)
+        return v if v is None else _cek_kata_sandi_baru(v)
 
     @model_validator(mode="after")
     def cek_konfirmasi_kata_sandi(self):
@@ -57,7 +63,7 @@ class ResetKataSandiRequest(BaseModel):
     @field_validator("kata_sandi", "konfirmasi_kata_sandi")
     @classmethod
     def validasi_byte(cls, v: str | None) -> str | None:
-        return v if v is None else _cek_byte(v)
+        return v if v is None else _cek_kata_sandi_baru(v)
 
     @model_validator(mode="after")
     def cek_konfirmasi_kata_sandi(self):
