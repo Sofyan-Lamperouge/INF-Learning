@@ -9645,11 +9645,28 @@ button[aria-label^="Hapus materi"]:focus-visible {
 }
 
 .sm-panel-title {
+  display: flex;                 
+  align-items: baseline;         
+  flex: 1 1 auto;                
+  min-width: 0; 
   margin: 0;
   font-size: calc(var(--u) * 24);
   font-weight: 600;
   line-height: 1.5;
   color: #404040;
+}
+
+.sm-panel-title-nama {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-panel-title-suffix {
+  flex: none;
+  margin-left: 0.4em;
+  white-space: nowrap;
 }
 
 /* Tombol kembali (hanya tampil di tampilan tabel) */
@@ -9681,6 +9698,8 @@ button[aria-label^="Hapus materi"]:focus-visible {
 .sm-mk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: calc(var(--u) * 20);
 }
 
@@ -9730,6 +9749,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .sm-mk-cover-desc {
@@ -9746,11 +9766,17 @@ button[aria-label^="Hapus materi"]:focus-visible {
   font-weight: 600;
   line-height: 1.4;
   color: #404040;
+  display: -webkit-box;          
+  -webkit-box-orient: vertical;  
+  -webkit-line-clamp: 2;         
+  line-clamp: 2;                 
+  overflow: hidden;              
   overflow-wrap: anywhere;
+  min-height: 2.8em;
 }
 
 .sm-mk-count {
-  margin: 0 calc(var(--u) * 10);
+  margin: 0 calc(var(--u) * 10) calc(var(--u) * 28);
   font-size: calc(var(--u) * 16);
   line-height: 1.5;
   color: #6b6b6b;
@@ -9762,7 +9788,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
   align-self: flex-start;
   gap: calc(var(--u) * 10);
   height: calc(var(--u) * 34);
-  margin: calc(var(--u) * 28) calc(var(--u) * 10) calc(var(--u) * 10);
+  margin: auto calc(var(--u) * 10) calc(var(--u) * 10);
   padding: 0 calc(var(--u) * 20);
   border: none;
   border-radius: 999px;
@@ -9777,6 +9803,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
 
 .sm-btn-detail:hover {
   background: #3ea3e3;
+  text-decoration: none;
 }
 
 .sm-btn-detail svg {
@@ -9963,6 +9990,30 @@ button[aria-label^="Hapus materi"]:focus-visible {
   border-radius: 50%;
   animation: sm-putar 0.8s linear infinite;
 }
+
+/* Tampilan "tidak ditemukan" */
+.tdk-kosong {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 20px;
+  text-align: center;
+}
+.tdk-kode { margin: 0; font-size: 56px; font-weight: 700; line-height: 1; color: #55b5ef; }
+.tdk-judul { margin: 0; font-size: 22px; font-weight: 600; color: #404040; }
+.tdk-pesan { margin: 0; max-width: 460px; line-height: 1.6; color: #858585; overflow-wrap: anywhere; }
+.tdk-aksi {
+  margin-top: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #55b5ef;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tdk-aksi:hover { background: #3fa3de; text-decoration: none; }
+
 @keyframes sm-putar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sm-spin { animation-duration: 2.4s; } }
 
@@ -10010,7 +10061,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
   .sm-mk-cover-desc { font-size: 12px; }
   .sm-mk-title { font-size: 26px; }
   .sm-mk-count { font-size: 15px; }
-  .sm-btn-detail { height: 38px; font-size: 15px; margin-top: 20px; }
+  .sm-btn-detail { height: 38px; font-size: 15px; }
 
   .sm-table { min-width: 560px; }
   .sm-table th { height: 52px; font-size: 16px; }

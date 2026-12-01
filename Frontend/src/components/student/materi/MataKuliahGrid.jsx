@@ -36,13 +36,13 @@ export default function MataKuliahGrid({
             <p className="sm-mk-cover-eyebrow">
               Semester {semester} · Mata Kuliah
             </p>
-            <h3 className="sm-mk-cover-title">{mk.mata_kuliah}</h3>
+            <h3 className="sm-mk-cover-title" title={mk.mata_kuliah}>{mk.mata_kuliah}</h3>
             <p className="sm-mk-cover-desc">
               {mk.total_materi} materi tersedia untuk dipelajari.
             </p>
           </div>
 
-          <h3 className="sm-mk-title">{mk.mata_kuliah}</h3>
+          <h3 className="sm-mk-title" title={mk.mata_kuliah}>{mk.mata_kuliah}</h3>
           <p className="sm-mk-count">{mk.total_materi} Materi</p>
 
           <button
