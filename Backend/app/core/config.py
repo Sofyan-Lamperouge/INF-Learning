@@ -48,6 +48,21 @@ class Settings(BaseSettings):
     # terus aktif tetap diminta login ulang setelah batas ini.
     SESI_MAKS_JAM: int = 12
 
+    # --- Reset kata sandi (lupa kata sandi) ---
+    # Alamat frontend; link di email berbentuk {FRONTEND_URL}/reset-password?token=...
+    FRONTEND_URL: str = "http://localhost:5173"
+    # Masa berlaku link reset (menit).
+    RESET_TOKEN_MENIT: int = 30
+    # Jeda minimal antar permintaan reset untuk satu akun (detik), mencegah spam email.
+    RESET_JEDA_DETIK: int = 60
+    # SMTP untuk mengirim email. SMTP_HOST kosong = email tidak dikirim (development: link dicetak ke log).
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""  # mis. "INF-Learning <noreply@domain.com>"; kosong = pakai SMTP_USER
+    SMTP_STARTTLS: bool = True  # False + port 465 = SSL langsung
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

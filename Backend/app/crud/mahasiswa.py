@@ -100,6 +100,7 @@ def _baru(data: dict) -> Pengguna:
         peran="mahasiswa",
         nomor_induk=data["nomor_induk"],
         nama=data["nama"],
+        email=data.get("email"),
         angkatan=data.get("angkatan"),
         status="belum_aktif",
         kata_sandi=None,

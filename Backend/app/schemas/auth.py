@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.core.tautan_file import UrlBerkasOpsional
-from app.core.validators import validasi_nim
+from app.core.validators import validasi_email, validasi_nim
 
 BATAS_BYTE_KATA_SANDI = 72  # batas bcrypt, dihitung dalam byte (bukan karakter)
 
@@ -37,6 +37,37 @@ class RegistrasiRequest(BaseModel):
         if self.konfirmasi_kata_sandi is not None and self.kata_sandi != self.konfirmasi_kata_sandi:
             raise ValueError("Konfirmasi kata sandi tidak cocok")
         return self
+
+
+class LupaKataSandiRequest(BaseModel):
+    email: str = Field(..., max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def cek_email(cls, v: str) -> str:
+        return validasi_email(v)
+
+
+class ResetKataSandiRequest(BaseModel):
+    token: str = Field(..., min_length=10, max_length=200)
+    kata_sandi: str = Field(..., min_length=8, max_length=72)
+    # Opsional. Jika dikirim, harus sama dengan kata_sandi.
+    konfirmasi_kata_sandi: str | None = Field(None, min_length=8, max_length=72)
+
+    @field_validator("kata_sandi", "konfirmasi_kata_sandi")
+    @classmethod
+    def validasi_byte(cls, v: str | None) -> str | None:
+        return v if v is None else _cek_byte(v)
+
+    @model_validator(mode="after")
+    def cek_konfirmasi_kata_sandi(self):
+        if self.konfirmasi_kata_sandi is not None and self.kata_sandi != self.konfirmasi_kata_sandi:
+            raise ValueError("Konfirmasi kata sandi tidak cocok")
+        return self
+
+
+class PesanResponse(BaseModel):
+    detail: str
 
 
 class RegistrasiResponse(BaseModel):

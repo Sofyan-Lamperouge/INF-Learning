@@ -1,6 +1,6 @@
-"""Endpoint autentikasi: registrasi (aktivasi akun), login, dan data pengguna saat ini."""
+"""Endpoint autentikasi: registrasi (aktivasi akun), login, lupa/reset kata sandi, dan data pengguna saat ini."""
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, get_sesi_aktif
@@ -9,9 +9,12 @@ from app.models.pengguna import Pengguna, SesiLogin
 from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
+    LupaKataSandiRequest,
     PenggunaRingkas,
+    PesanResponse,
     RegistrasiRequest,
     RegistrasiResponse,
+    ResetKataSandiRequest,
 )
 from app.services import auth_service
 
@@ -57,6 +60,37 @@ def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
         perangkat=request.headers.get("user-agent"),
         alamat_ip=_alamat_ip(request),
     )
+
+
+@router.post(
+    "/lupa-kata-sandi",
+    response_model=PesanResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Minta tautan reset kata sandi",
+    description=(
+        "Mengirim tautan reset kata sandi ke email mahasiswa. Responsnya selalu sama, "
+        "baik email terdaftar maupun tidak. Tautan berlaku `RESET_TOKEN_MENIT` menit dan sekali pakai."
+    ),
+)
+def lupa_kata_sandi(
+    data: LupaKataSandiRequest, background: BackgroundTasks, db: Session = Depends(get_db)
+):
+    return {"detail": auth_service.lupa_kata_sandi(db, data, background)}
+
+
+@router.post(
+    "/reset-kata-sandi",
+    response_model=PesanResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Atur kata sandi baru dengan token dari email",
+    description=(
+        "Memasang kata sandi baru memakai `token` dari tautan email. "
+        "Semua sesi login lama akun ini ikut diakhiri."
+    ),
+)
+def reset_kata_sandi(data: ResetKataSandiRequest, db: Session = Depends(get_db)):
+    auth_service.reset_kata_sandi(db, data)
+    return {"detail": "Kata sandi berhasil diperbarui. Silakan login dengan kata sandi baru."}
 
 
 @router.post(

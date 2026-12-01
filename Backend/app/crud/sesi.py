@@ -45,3 +45,11 @@ def hapus_kedaluwarsa_milik(db: Session, pengguna_id: int, sekarang: datetime) -
         SesiLogin.kedaluwarsa_pada <= sekarang,
     ).delete(synchronize_session=False)
     db.commit()
+
+
+def hapus_semua_milik(db: Session, pengguna_id: int) -> None:
+    """Akhiri semua sesi login satu pengguna (mis. setelah kata sandi diganti)."""
+    db.query(SesiLogin).filter(SesiLogin.pengguna_id == pengguna_id).delete(
+        synchronize_session=False
+    )
+    db.commit()

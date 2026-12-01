@@ -1,8 +1,11 @@
-"""Autentikasi: registrasi (aktivasi akun) dan login."""
+"""Autentikasi: registrasi (aktivasi akun), login, serta lupa/reset kata sandi."""
 
+import hashlib
+import secrets
 from datetime import timedelta
+from urllib.parse import quote
 
-from fastapi import HTTPException, status
+from fastapi import BackgroundTasks, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core import tautan_file
@@ -13,15 +16,26 @@ from app.core.security import (
     hash_kata_sandi,
     verifikasi_kata_sandi,
 )
+from app.core.surel import kirim_surel
 from app.core.waktu import sekarang_utc
 from app.crud import pengguna as crud_pengguna
+from app.crud import reset_sandi as crud_reset
 from app.crud import sesi as crud_sesi
 from app.models.pengguna import Pengguna, SesiLogin
 from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
+    LupaKataSandiRequest,
     PenggunaRingkas,
     RegistrasiRequest,
+    ResetKataSandiRequest,
+)
+
+# Jawaban yang sama dikirim baik email terdaftar maupun tidak, supaya email orang lain
+# tidak bisa ditebak lewat endpoint ini.
+PESAN_LUPA_KATA_SANDI = (
+    "Jika email terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim. "
+    "Periksa kotak masuk atau folder spam."
 )
 
 
@@ -126,3 +140,82 @@ def login(
 def logout(db: Session, sesi: SesiLogin) -> None:
     """Akhiri sesi ini di server: token yang sama langsung tidak berlaku lagi."""
     crud_sesi.hapus(db, sesi)
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def lupa_kata_sandi(db: Session, data: LupaKataSandiRequest, background: BackgroundTasks) -> str:
+    """Buat token reset dan kirim tautannya ke email mahasiswa.
+
+    Selalu mengembalikan pesan yang sama. Email dikirim di latar belakang hanya bila akun
+    mahasiswa aktif dengan email tersebut ada dan tidak sedang dibatasi jeda antar permintaan.
+    """
+    pengguna = crud_pengguna.get_by_email(db, data.email)
+
+    if (
+        pengguna is not None
+        and pengguna.peran == "mahasiswa"
+        and pengguna.status == "aktif"
+        and pengguna.kata_sandi
+    ):
+        sekarang = sekarang_utc()
+        terakhir = crud_reset.permintaan_terakhir(db, pengguna.id)
+        terlalu_cepat = (
+            terakhir is not None
+            and terakhir.dibuat_pada is not None
+            and (sekarang - terakhir.dibuat_pada).total_seconds() < settings.RESET_JEDA_DETIK
+        )
+        if not terlalu_cepat:
+            token = secrets.token_urlsafe(32)
+            crud_reset.hapus_milik(db, pengguna.id)  # tautan sebelumnya tidak berlaku lagi
+            crud_reset.buat(
+                db,
+                pengguna_id=pengguna.id,
+                token_hash=_hash_token(token),
+                kedaluwarsa_pada=sekarang + timedelta(minutes=settings.RESET_TOKEN_MENIT),
+            )
+            tautan = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={quote(token)}"
+            background.add_task(
+                kirim_surel,
+                pengguna.email,
+                f"Atur ulang kata sandi {settings.APP_NAME}",
+                (
+                    f"Halo {pengguna.nama},\n\n"
+                    "Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda. "
+                    "Buka tautan berikut untuk membuat kata sandi baru:\n\n"
+                    f"{tautan}\n\n"
+                    f"Tautan berlaku {settings.RESET_TOKEN_MENIT} menit dan hanya bisa dipakai sekali. "
+                    "Jika Anda tidak merasa memintanya, abaikan email ini; kata sandi Anda tidak berubah."
+                ),
+            )
+
+    return PESAN_LUPA_KATA_SANDI
+
+
+def reset_kata_sandi(db: Session, data: ResetKataSandiRequest) -> None:
+    """Pasang kata sandi baru memakai token dari email, lalu akhiri semua sesi login lama."""
+    gagal = HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail="Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.",
+    )
+
+    token = crud_reset.get_by_hash(db, _hash_token(data.token))
+    if token is None:
+        raise gagal
+
+    pengguna = crud_pengguna.get_by_id(db, token.pengguna_id)
+    if (
+        token.kedaluwarsa_pada <= sekarang_utc()
+        or pengguna is None
+        or pengguna.status != "aktif"
+    ):
+        crud_reset.hapus_milik(db, token.pengguna_id)
+        raise gagal
+
+    pengguna.kata_sandi = hash_kata_sandi(data.kata_sandi)
+    db.commit()
+
+    crud_reset.hapus_milik(db, pengguna.id)  # token sekali pakai
+    crud_sesi.hapus_semua_milik(db, pengguna.id)  # sesi lama (mungkin dipegang orang lain) dicabut
