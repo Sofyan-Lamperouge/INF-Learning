@@ -6,7 +6,6 @@ import {
   AuthContext,
 } from '../context/AuthContext.jsx';
 
-
 export function useAuth() {
   const context =
     useContext(
@@ -19,7 +18,6 @@ export function useAuth() {
       'useAuth harus digunakan di dalam AuthProvider'
     );
   }
-
 
   return context;
 }

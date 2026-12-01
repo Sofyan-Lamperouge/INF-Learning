@@ -9803,6 +9803,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
 
 .sm-btn-detail:hover {
   background: #3ea3e3;
+  text-decoration: none;
 }
 
 .sm-btn-detail svg {
