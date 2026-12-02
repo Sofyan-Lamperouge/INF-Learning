@@ -46,7 +46,7 @@ export default function MateriPage() {
   const [semester, setSemester] = useState("");
   const [mataKuliah, setMataKuliah] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Kunci yang berubah seketika (tidak menunggu render) agar klik ganda

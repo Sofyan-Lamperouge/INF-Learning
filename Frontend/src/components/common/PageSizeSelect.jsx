@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const OPSI_DEFAULT = [10, 50, 100];
+const OPSI_DEFAULT = [5, 10, 50, 100];
 
 export default function PageSizeSelect({
   value,

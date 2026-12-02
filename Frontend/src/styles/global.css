@@ -5504,18 +5504,26 @@ div.dashboard-bottom-grid .btn-tambah:hover {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: calc(var(--u) * 20);
+  gap: 12px 28px; 
 }
 
 /* ---------- Dropdown "Baris per halaman" ---------- */
+/* ---------- Footer paginasi: "Baris per halaman" (px biasa, tanpa --u) ---------- */
+.footer-kiri {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 28px;          /* jarak ke teks "Menampilkan..." */
+}
+
 .page-size {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--u) * 12);
+  gap: 14px;               /* jarak label ke kotak pilihan */
 }
 
 .page-size-label {
-  font-size: calc(var(--u) * 14);
+  font-size: 14px;
   color: #808080;
   white-space: nowrap;
 }
@@ -5528,16 +5536,16 @@ div.dashboard-bottom-grid .btn-tambah:hover {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: calc(var(--u) * 10);
-  min-width: calc(var(--u) * 72);
-  height: calc(var(--u) * 36);
-  padding: 0 calc(var(--u) * 12);
+  gap: 12px;
+  min-width: 76px;
+  height: 38px;
+  padding: 0 14px;
   border: 1px solid #e3f1fb;
-  border-radius: calc(var(--u) * 12);
+  border-radius: 12px;
   background: #ffffff;
   color: #404040;
   font-family: inherit;
-  font-size: calc(var(--u) * 14);
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -5573,15 +5581,15 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 /* Daftar pilihan: membuka ke ATAS karena berada di dasar kartu */
 .page-size-menu {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   left: 0;
   z-index: 20;
   min-width: 100%;
   margin: 0;
-  padding: calc(var(--u) * 6);
+  padding: 6px;
   list-style: none;
   border: 1px solid #e9f0f5;
-  border-radius: calc(var(--u) * 12);
+  border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 8px 24px rgba(30, 111, 158, 0.14);
 }
@@ -5589,13 +5597,13 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 .page-size-opsi {
   display: block;
   width: 100%;
-  padding: calc(var(--u) * 8) calc(var(--u) * 12);
+  padding: 9px 14px;
   border: none;
-  border-radius: calc(var(--u) * 8);
+  border-radius: 8px;
   background: transparent;
   color: #404040;
   font-family: inherit;
-  font-size: calc(var(--u) * 14);
+  font-size: 14px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;

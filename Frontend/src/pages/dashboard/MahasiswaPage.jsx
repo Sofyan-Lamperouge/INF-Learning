@@ -63,7 +63,7 @@ export default function MahasiswaPage() {
   const [angkatan, setAngkatan] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Alur pop up: null | form | confirm | added | updated | delete | deleted
