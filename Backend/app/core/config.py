@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     RESET_TOKEN_MENIT: int = 10
     # Jeda minimal antar permintaan reset untuk satu akun (detik), mencegah spam email.
     RESET_JEDA_DETIK: int = 60
+    # Pengiriman email lewat API HTTP (dipakai bila SMTP diblokir, mis. di Railway paket non-Pro).
+    # Prioritas: BREVO_API_KEY, lalu RESEND_API_KEY, lalu SMTP. Alamat pengirim diambil dari
+    # SMTP_FROM (atau SMTP_USER) dan harus sudah diverifikasi di layanan yang dipakai.
+    BREVO_API_KEY: str = ""
+    RESEND_API_KEY: str = ""
     # SMTP untuk mengirim email. SMTP_HOST kosong = email tidak dikirim (development: link dicetak ke log).
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
