@@ -5507,12 +5507,108 @@ div.dashboard-bottom-grid .btn-tambah:hover {
   gap: calc(var(--u) * 20);
 }
 
+/* ---------- Dropdown "Baris per halaman" ---------- */
 .page-size {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--u) * 10);
+  gap: calc(var(--u) * 12);
+}
+
+.page-size-label {
   font-size: calc(var(--u) * 14);
-  color: #6b6b6b;
+  color: #808080;
+  white-space: nowrap;
+}
+
+.page-size-dropdown {
+  position: relative;
+}
+
+.page-size-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 10);
+  min-width: calc(var(--u) * 72);
+  height: calc(var(--u) * 36);
+  padding: 0 calc(var(--u) * 12);
+  border: 1px solid #e3f1fb;
+  border-radius: calc(var(--u) * 12);
+  background: #ffffff;
+  color: #404040;
+  font-family: inherit;
+  font-size: calc(var(--u) * 14);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.page-size-trigger:hover:not(:disabled) {
+  background: #f5fcff;
+  border-color: #bfe3f9;
+}
+
+.page-size-trigger:focus-visible,
+.page-size-trigger.terbuka {
+  outline: none;
+  border-color: #55b5ef;
+  box-shadow: 0 0 0 3px rgba(85, 181, 239, 0.18);
+}
+
+.page-size-trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.page-size-chevron {
+  flex: none;
+  color: #8a8a8a;
+  transition: transform 0.15s ease;
+}
+
+.page-size-trigger.terbuka .page-size-chevron {
+  transform: rotate(180deg);
+}
+
+/* Daftar pilihan: membuka ke ATAS karena berada di dasar kartu */
+.page-size-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  margin: 0;
+  padding: calc(var(--u) * 6);
+  list-style: none;
+  border: 1px solid #e9f0f5;
+  border-radius: calc(var(--u) * 12);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(30, 111, 158, 0.14);
+}
+
+.page-size-opsi {
+  display: block;
+  width: 100%;
+  padding: calc(var(--u) * 8) calc(var(--u) * 12);
+  border: none;
+  border-radius: calc(var(--u) * 8);
+  background: transparent;
+  color: #404040;
+  font-family: inherit;
+  font-size: calc(var(--u) * 14);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.page-size-opsi:hover {
+  background: #eef8fd;
+}
+
+.page-size-opsi.aktif {
+  background: #eef8fd;
+  color: #1e6f9e;
+  font-weight: 700;
 }
 
 .page-size select {
@@ -10055,10 +10151,10 @@ button[aria-label^="Hapus materi"]:focus-visible {
   display: block;
   width: calc(var(--u) * 28);
   height: calc(var(--u) * 28);
-  min-width: 18px;
-  min-height: 18px;
-  border: 2px solid #cfe9fb;
-  border-top-color: #55b5ef;
+  min-width: 20px;
+  min-height: 20px;
+  border: 3px solid #cfe9fb;
+  border-top-color: #1e90d6;
   border-radius: 50%;
   animation: sm-putar 0.8s linear infinite;
 }
@@ -10504,6 +10600,19 @@ button[aria-label^="Hapus materi"]:focus-visible {
 }
 .bm-toast-ok .bm-toast-ikon { background: #15803d; }
 .bm-toast-gagal .bm-toast-ikon { background: #dc2626; }
+/* Toast sedang mengunduh */
+.bm-toast-loading .bm-toast-bar { background: #55b5ef; }
+.bm-toast-loading .bm-toast-ikon { background: #55b5ef; }
+.bm-toast-spin {
+  display: block;
+  width: 55%;
+  height: 55%;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: sm-putar 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .bm-toast-spin { animation-duration: 2.4s; } }
 .bm-toast-ikon svg { width: 50%; height: 50%; }
 .bm-toast-teks { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bm-toast-teks strong { font-size: max(16px, calc(var(--u) * 22)); font-weight: 700; color: #404040; }
