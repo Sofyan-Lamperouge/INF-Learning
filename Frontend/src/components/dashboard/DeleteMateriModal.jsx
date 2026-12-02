@@ -1,15 +1,8 @@
 import { useEffect, useRef } from "react";
 
 const SUCCESS_DURATION_MS = 2100;
+import { potongNama } from "../../utils/potongNama.js";
 
-// Potong nama yang terlalu panjang menjadi "Nama yang panjang sekali..."
-const MAKS_NAMA_SUKSES = 40;
-function potongNama(teks, maks = MAKS_NAMA_SUKSES) {
-  const huruf = Array.from(String(teks || ""));
-  return huruf.length > maks
-    ? `${huruf.slice(0, maks).join("").trimEnd()}...`
-    : huruf.join("");
-}
 // Modal konfirmasi hapus materi.
 export default function DeleteMateriModal({
   materi,

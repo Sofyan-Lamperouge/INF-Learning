@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/dashboard/DashboardLayout.jsx";
 import { uploadMateri } from "../../services/materiService.js";
+import { potongNama } from "../../utils/potongNama.js";
 
 function formatError(error) {
   if (error?.status === 401)
@@ -139,16 +140,22 @@ export default function KonfirmasiMateriPage() {
                 </div>
                 <div className="confirm-row">
                   <span className="confirm-label">Mata Kuliah</span>
-                  <span className="confirm-value">{form.mataKuliah}</span>
+                  <span className="confirm-value" title={form.mataKuliah}>
+                    {form.mataKuliah}
+                  </span>
                 </div>
                 <div className="confirm-row">
                   <span className="confirm-label">Nama Materi</span>
-                  <span className="confirm-value">{form.judul}</span>
+                  <span className="confirm-value" title={form.judul}>
+                    {form.judul}
+                  </span>
                 </div>
                 {form.deskripsi && (
                   <div className="confirm-row">
                     <span className="confirm-label">Deskripsi</span>
-                    <span className="confirm-value">{form.deskripsi}</span>
+                    <span className="confirm-value confirm-value--wrap">
+                      {form.deskripsi}
+                    </span>
                   </div>
                 )}
               </div>
@@ -158,7 +165,9 @@ export default function KonfirmasiMateriPage() {
                   <div className="file-icon-box" aria-hidden="true">
                     ▤
                   </div>
-                  <span className="confirm-file-name">{file.name}</span>
+                  <span className="confirm-file-name" title={file.name}>
+                    {file.name}
+                  </span>
                   <span className="confirm-file-badge">
                     {file.name.split(".").pop()?.toUpperCase()}
                   </span>
@@ -221,15 +230,18 @@ export default function KonfirmasiMateriPage() {
             <p className="modal-desc">
               {savedMateri.nama_file && savedMateri.nama_file !== file.name && (
                 <>
-                  {" "}
-                  File disimpan sebagai <strong>
-                    {savedMateri.nama_file}
+                  File disimpan sebagai{" "}
+                  <strong title={savedMateri.nama_file}>
+                    {potongNama(savedMateri.nama_file)}
                   </strong>{" "}
-                  karena nama file yang sama sudah ada.
+                  karena nama file yang sama sudah ada.{" "}
                 </>
               )}
-              Materi “{savedMateri.judul || form.judul}” telah tersimpan di
-              halaman materi.
+              Materi “
+              <strong title={savedMateri.judul || form.judul}>
+                {potongNama(savedMateri.judul || form.judul)}
+              </strong>
+              ” telah tersimpan di halaman materi.
             </p>
             <button
               type="button"

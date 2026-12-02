@@ -6108,6 +6108,7 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 }
 
 .confirm-label {
+  flex: none;                   /* label tidak ikut menyusut/menumpuk */
   width: 150px;
   color: #6b7280;
   font-size: 0.95rem;
@@ -6115,9 +6116,19 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 
 .confirm-value {
   flex: 1;
+  min-width: 0;                 /* wajib agar flex item boleh menyusut */
+  overflow: hidden;
+  text-overflow: ellipsis;      /* tampil "teks panjang..." */
+  white-space: nowrap;
   color: #1a1a1a;
   font-weight: 600;
   font-size: 0.95rem;
+}
+
+.confirm-value--wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
 }
 
 /* Baris File */
@@ -6139,6 +6150,10 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 
 .confirm-file-name {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 500;
   color: #1a1a1a;
 }
@@ -6239,6 +6254,7 @@ div.dashboard-bottom-grid .btn-tambah:hover {
   color: #6b7280;
   line-height: 1.5;
   margin-bottom: 2rem;
+  overflow-wrap: anywhere;  
 }
 
 /* Tombol Modal */
