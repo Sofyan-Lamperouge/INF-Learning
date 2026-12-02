@@ -62,7 +62,7 @@ export default function DashboardPage() {
     ? {
         totalMateri: 150,
         totalKuis: d.total_kuis ?? 0,
-        totalMahasiswa: 150,
+        totalMahasiswa: 2890,
         materiHariIni: d.materi_hari_ini ?? 0,
         kuisHariIni: d.kuis_hari_ini ?? 0,
         mahasiswaHariIni: d.mahasiswa_hari_ini ?? 0,
