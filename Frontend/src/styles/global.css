@@ -368,7 +368,8 @@ body,
   font-weight: 650;  
 }
 
-.input-field:has(+ .field-error) {
+.input-field:has(.password-strength) + .field-error {
+  display: none;
   margin-bottom: calc(var(--u) * 6);
 }
 
