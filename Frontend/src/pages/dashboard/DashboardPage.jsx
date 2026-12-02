@@ -60,9 +60,9 @@ export default function DashboardPage() {
   const d = ringkasan.data;
   const stats = d
     ? {
-        totalMateri: 150,
+        totalMateri: d.total_materi,
         totalKuis: d.total_kuis ?? 0,
-        totalMahasiswa: 2890,
+        totalMahasiswa: d.total_mahasiswa,
         materiHariIni: d.materi_hari_ini ?? 0,
         kuisHariIni: d.kuis_hari_ini ?? 0,
         mahasiswaHariIni: d.mahasiswa_hari_ini ?? 0,
