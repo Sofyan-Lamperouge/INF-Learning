@@ -368,7 +368,8 @@ body,
   font-weight: 650;  
 }
 
-.input-field:has(+ .field-error) {
+.input-field:has(.password-strength) + .field-error {
+  display: none;
   margin-bottom: calc(var(--u) * 6);
 }
 
@@ -6107,6 +6108,7 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 }
 
 .confirm-label {
+  flex: none;                   /* label tidak ikut menyusut/menumpuk */
   width: 150px;
   color: #6b7280;
   font-size: 0.95rem;
@@ -6114,9 +6116,19 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 
 .confirm-value {
   flex: 1;
+  min-width: 0;                 /* wajib agar flex item boleh menyusut */
+  overflow: hidden;
+  text-overflow: ellipsis;      /* tampil "teks panjang..." */
+  white-space: nowrap;
   color: #1a1a1a;
   font-weight: 600;
   font-size: 0.95rem;
+}
+
+.confirm-value--wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
 }
 
 /* Baris File */
@@ -6138,6 +6150,10 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 
 .confirm-file-name {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 500;
   color: #1a1a1a;
 }
@@ -6238,6 +6254,7 @@ div.dashboard-bottom-grid .btn-tambah:hover {
   color: #6b7280;
   line-height: 1.5;
   margin-bottom: 2rem;
+  overflow-wrap: anywhere;  
 }
 
 /* Tombol Modal */
@@ -11163,6 +11180,23 @@ button[aria-label^="Hapus materi"]:focus-visible {
 .bt-btn-wa:hover:not(:disabled) { background: #116b33; }
 .bt-btn-wa:disabled { background: #9bc9ad; cursor: not-allowed; }
 .bt-kontak-foot { display: block; margin-top: calc(var(--u) * 20); text-align: center; font-size: max(13px, calc(var(--u) * 21)); line-height: calc(var(--u) * 30); color: #858585; }
+
+@media (max-width: 1000px) {
+  .sd-user {
+    position: static;               /* acuan posisi pindah ke .sd-topbar */
+  }
+
+  .sd-user-menu {
+    top: auto;                      /* tetap tepat di bawah kartu pengguna */
+    right: 16px;                    /* sejajar padding top bar */
+    left: auto;
+    width: min(260px, calc(100% - 32px));
+    min-width: 0;
+    margin-top: 11px;
+    max-height: 70vh;               /* layar pendek: menu bisa di-scroll */
+    overflow-y: auto;
+  }
+}
 
 /* [B9] LAYAR KECIL: satu kolom */
 @media (max-width: 900px) {

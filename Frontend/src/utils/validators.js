@@ -77,15 +77,20 @@ export function validatePassword(value) {
     return 'Password wajib diisi.';
   }
 
-  if (password.length < 8) {
-    return 'Password minimal 8 karakter.';
-  }
-
   if (password.length > 72) {
     return 'Password maksimal 72 karakter.';
   }
 
-  return '';
+  // Alert berubah real-time mengikuti kriteria yang belum terpenuhi.
+  const kurang = [];
+  if (password.length < 8) kurang.push('minimal 8 karakter');
+  if (!/[A-Z]/.test(password)) kurang.push('huruf kapital');
+  if (!/[0-9]/.test(password)) kurang.push('angka');
+  if (!/[^A-Za-z0-9]/.test(password)) kurang.push('karakter spesial');
+
+  return kurang.length
+    ? `Password harus memiliki ${kurang.join(', ')}.`
+    : '';
 }
 
 // ============================================================
