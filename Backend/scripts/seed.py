@@ -1,62 +1,28 @@
-"""
-Seeder: bikin akun admin untuk testing.
+"""Seeder akun admin khusus development.
 
-Jalankan dari folder Backend/:
+Jalankan dari folder Backend:
     python -m scripts.seed
+
+Untuk membuat admin production:
+    python -m scripts.create_admin
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from app.core.security import hash_kata_sandi
-from app.db.session import SessionLocal
-from app.models import Pengguna
-
-
-AKUN_AWAL = [
-    {
-        "peran": "admin",
-        "nomor_induk": "ADM001",
-        "nama": "Administrator",
-        "kata_sandi": "admin123",
-        "status": "aktif",
-    },
-]
+from app.core.config import settings
 
 
 def seed():
-    db = SessionLocal()
-    try:
-        for akun in AKUN_AWAL:
-            existing = db.query(Pengguna).filter(
-                Pengguna.nomor_induk == akun["nomor_induk"]
-            ).first()
+    environment = settings.APP_ENV.strip().lower()
 
-            if existing:
-                print(f"[SKIP] {akun['peran']:<10} {akun['nomor_induk']} sudah ada")
-                continue
+    # Seeder hanya boleh dijalankan di development
+    if environment != "development":
+        print("[GAGAL] Seeder hanya diizinkan di development.")
+        print("[INFO] Gunakan scripts.create_admin untuk membuat admin.")
+        return
 
-            pengguna = Pengguna(
-                peran=akun["peran"],
-                nomor_induk=akun["nomor_induk"],
-                nama=akun["nama"],
-                kata_sandi=hash_kata_sandi(akun["kata_sandi"]),
-                status=akun["status"],
-            )
-            db.add(pengguna)
-            print(f"[OK]   {akun['peran']:<10} {akun['nomor_induk']} berhasil dibuat")
+    from scripts.create_admin import create_admin
 
-        db.commit()
-        print("\nSeeder selesai.")
-
-    except Exception as e:
-        db.rollback()
-        print(f"\nError: {e}")
-        raise
-    finally:
-        db.close()
+    print("=== SEEDER ADMIN DEVELOPMENT ===")
+    create_admin()
 
 
 if __name__ == "__main__":
