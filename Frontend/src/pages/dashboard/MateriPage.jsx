@@ -8,6 +8,8 @@ import DeleteMateriModal from "../../components/dashboard/DeleteMateriModal.jsx"
 import { getMateriList, deleteMateri } from "../../services/materiService.js";
 import { NETWORK_CODE } from "../../services/api.js";
 
+// src/pages/dashboard/MahasiswaPage.jsx dan MateriPage.jsx
+import PageSizeSelect from "../../components/common/PageSizeSelect.jsx";
 const PAGE_SIZE_OPTIONS = [10, 50, 100];
 
 // Backend menyimpan nama file asli di materi.nama_file dan menjamin unik:
@@ -44,7 +46,7 @@ export default function MateriPage() {
   const [semester, setSemester] = useState("");
   const [mataKuliah, setMataKuliah] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Kunci yang berubah seketika (tidak menunggu render) agar klik ganda
@@ -479,22 +481,13 @@ export default function MateriPage() {
           {/* === 4. FOOTER PAGINASI === */}
           <div className="materi-pagination">
             <div className="footer-kiri">
-              <label className="page-size">
-                Baris per halaman
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value));
-                    setPage(1);
-                  }}
-                >
-                  {PAGE_SIZE_OPTIONS.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <PageSizeSelect
+                value={pageSize}
+                onChange={(n) => {
+                  setPageSize(n);
+                  setPage(1);
+                }}
+              />
               <span className="pagination-text">
                 Menampilkan {materiList.length} dari {meta.total} materi
               </span>

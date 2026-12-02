@@ -30,6 +30,8 @@ import {
   toFormValues,
 } from "../../utils/mahasiswaStatus.js";
 
+// src/pages/dashboard/MahasiswaPage.jsx dan MateriPage.jsx
+import PageSizeSelect from "../../components/common/PageSizeSelect.jsx";
 const PAGE_SIZE_OPTIONS = [10, 50, 100];
 const ANGKATAN_OPTIONS = getAngkatanOptions(null, 16);
 
@@ -61,7 +63,7 @@ export default function MahasiswaPage() {
   const [angkatan, setAngkatan] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Alur pop up: null | form | confirm | added | updated | delete | deleted
@@ -511,22 +513,13 @@ export default function MahasiswaPage() {
 
         <footer className="mahasiswa-footer">
           <div className="footer-kiri">
-            <label className="page-size">
-              Baris per halaman
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <PageSizeSelect
+              value={pageSize}
+              onChange={(n) => {
+                setPageSize(n);
+                setPage(1);
+              }}
+            />
             <p>
               Menampilkan {items.length} dari {total} mahasiswa
             </p>
