@@ -10,12 +10,16 @@ import SuccessMessage from '../../components/common/SuccessMessage.jsx';
 import RegisterSkeleton from '../../components/skeletons/RegisterSkeleton.jsx';
 import { validateNim, validatePassword } from '../../utils/validators.js';
 
+// D-13: pesan validasi NIM baru muncul setelah user mengetik minimal 4 karakter.
+const NIM_MIN_VALIDASI = 4;
+
 export default function RegisterPage() {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ nim: '', password: '' });
   const [errors, setErrors] = useState({ nim: '', password: '' });
   const [touched, setTouched] = useState({ nim: false, password: false });
+  const [submitted, setSubmitted] = useState(false); // D-13
   const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,12 +31,17 @@ export default function RegisterPage() {
   }, []);
 
   function validateField(name, value) {
-    const errorMessage =
-      name === 'nim'
-        ? validateNim(value)
-        : name === 'password'
-          ? validatePassword(value)
-          : '';
+    let errorMessage = '';
+
+    if (name === 'nim') {
+      // Sebelum user menekan Daftar, validasi NIM menunggu minimal 4 karakter.
+      // Setelah pernah menekan Daftar, validasi berjalan di setiap ketikan.
+      const perluCek =
+        submitted || value.trim().length >= NIM_MIN_VALIDASI;
+      errorMessage = perluCek ? validateNim(value) : '';
+    } else if (name === 'password') {
+      errorMessage = validatePassword(value);
+    }
 
     setErrors((current) => ({ ...current, [name]: errorMessage }));
   }
@@ -51,6 +60,7 @@ export default function RegisterPage() {
     event.preventDefault();
     setServerError('');
     setSuccess('');
+    setSubmitted(true); // D-13
 
     const nim = form.nim.trim();
     const nextErrors = {
@@ -85,7 +95,15 @@ export default function RegisterPage() {
     } catch (error) {
       console.error('Registrasi gagal:', error);
 
-      if (error instanceof ApiError) {
+      if (error instanceof ApiError && error.status === 409) {
+        // D-12: NIM sudah terdaftar / akun sudah aktif
+        // -> tampilkan sebagai pesan validasi pada field NIM.
+        setTouched((current) => ({ ...current, nim: true }));
+        setErrors((current) => ({
+          ...current,
+          nim: 'NIM sudah terdaftar. Silakan login.',
+        }));
+      } else if (error instanceof ApiError) {
         setServerError(error.message);
       } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setServerError(

@@ -187,10 +187,22 @@ export default function MateriMahasiswaPage() {
               <ArrowLeftIcon />
             </button>
           )}
-          <h2 className="sm-panel-title">
-            {modeDetail
-              ? `${mataKuliah} - Semester ${semester}`
-              : `Mata Kuliah - Semester ${semester ?? ""}`}
+          <h2
+            className="sm-panel-title"
+            title={
+              modeDetail ? `${mataKuliah} - Semester ${semester}` : undefined
+            }
+          >
+            {modeDetail ? (
+              <>
+                <span className="sm-panel-title-nama">{mataKuliah}</span>
+                <span className="sm-panel-title-smt">
+                  - Semester {semester}
+                </span>
+              </>
+            ) : (
+              `Mata Kuliah - Semester ${semester ?? ""}`
+            )}
           </h2>
         </header>
 

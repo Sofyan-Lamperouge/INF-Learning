@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
 // Komponen untuk menampilkan rekap kuis di dashboard admin. Menampilkan daftar kuis terbaru, atau pesan kosong jika belum ada kuis.
 export default function RekapKuis({ kuisList = [] }) {
@@ -15,42 +15,27 @@ export default function RekapKuis({ kuisList = [] }) {
       <div className="rekap-divider"></div>
 
       <div className="rekap-body">
-        {kuisList.length === 0 ? (
-          <div className="rekap-empty">
-            <div className="rekap-empty-icon">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="48"
-                height="48"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-            </div>
+        <div className="rekap-table-box">
+          <table className="tabel-mahasiswa">
+            <thead>
+              <tr>
+                <th>N/A</th>
+                <th>N/A</th>
+                <th>N/A</th>
+              </tr>
+            </thead>
 
-            <p className="rekap-empty-text">
-              Belum ada kuis yang ditambahkan
-            </p>
-
-            <Link to="/dashboard/kuis" className="btn-tambah">
-              + Tambahkan kuis
-            </Link>
-          </div>
-        ) : (
-          <ul className="rekap-list">
-            {kuisList.map((item) => (
-              <li key={item.id} className="rekap-list-item">
-                {item.judul}
-              </li>
-            ))}
-          </ul>
-        )}
+            <tbody>
+              {kuisList.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.id}</td>
+                  <td title={item.judul}>{item.judul}</td>
+                  <td>{item.status ?? "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

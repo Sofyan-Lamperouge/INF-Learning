@@ -148,6 +148,13 @@ body,
   border-radius: calc(var(--u) * 48);
 }
 
+/* Kartu registrasi menyesuaikan isinya: pesan error NIM dan indikator 5 syarat password
+   tidak lagi keluar dari kartu. Tinggi minimum tetap mengikuti desain Figma (800). */
+.auth-card--register {
+  height: auto;
+  min-height: calc(var(--u) * 800);
+}
+
 /* ---------- Ilustrasi: 605x700, radius 32 ---------- */
 .auth-illustration {
   height: 100%;
@@ -285,10 +292,28 @@ body,
 .input-with-icon .icon-btn svg {
   width: 100%;
   height: 100%;
+  display: block;
+  shape-rendering: geometricPrecision;
 }
 
 .input-with-icon .icon-btn:hover {
   color: #4fb6f0;
+}
+
+/* D-10: sembunyikan ikon mata/hapus bawaan browser (Edge/Chromium)
+   supaya hanya ikon mata buatan sendiri yang tampil di input password. */
+.input-with-icon input::-ms-reveal,
+.input-with-icon input::-ms-clear {
+  display: none;
+}
+
+.input-with-icon input::-webkit-credentials-auto-fill-button,
+.input-with-icon input::-webkit-contacts-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
 }
 
 /* Tombol: tinggi 58, radius 18, #8BD4FF, Poppins 600 20px putih.
@@ -351,15 +376,22 @@ body,
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 10);
-  height: calc(var(--u) * 40);
+  width: 100%;                                    /* ← tambah: selebar kolom */
+  min-height: calc(var(--u) * 40);                /* ← ganti `height`: kotak bisa membesar */
   margin: 0 0 calc(var(--u) * 12);
-  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 11);
+  padding: calc(var(--u) * 6) calc(var(--u) * 14) calc(var(--u) * 6) calc(var(--u) * 11);
   border-radius: calc(var(--u) * 18);
   background: #fee2e2;
   color: #dc2626;
-  font-size: calc(var(--u) * 16);
+  font-size: max(12px, calc(var(--u) * 16));      /* ← batas bawah 12px agar tetap terbaca */
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
+  overflow-wrap: anywhere;                        
+  animation: field-error-shake 0.3s ease-in-out;  
+}
+
+.field-error > span:last-child {
+  min-width: 0;                                   
 }
 
 /* Ikon "!" dalam lingkaran (komponen memakai <span>!</span>) */
@@ -3201,7 +3233,7 @@ body > .alert-success {
 .stat-card-value {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #1e6f9e;
+  color: #000000;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -9645,10 +9677,9 @@ button[aria-label^="Hapus materi"]:focus-visible {
 }
 
 .sm-panel-title {
-  display: flex;                 
-  align-items: baseline;         
-  flex: 1 1 auto;                
-  min-width: 0; 
+  display: flex;
+  gap: 0.3em;
+  min-width: 0;
   margin: 0;
   font-size: calc(var(--u) * 24);
   font-weight: 600;
@@ -9660,6 +9691,11 @@ button[aria-label^="Hapus materi"]:focus-visible {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-panel-title-smt {
+  flex: none;
   white-space: nowrap;
 }
 
