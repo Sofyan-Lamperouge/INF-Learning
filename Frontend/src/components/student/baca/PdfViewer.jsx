@@ -8,11 +8,23 @@
 //  2. Posisi baca disimpan sebagai "jangkar" (nomor halaman + fraksi di dalam halaman).
 //     Saat lebar halaman atau tinggi area berubah (layar penuh, zoom, ubah ukuran jendela),
 //     posisi dikembalikan ke jangkar itu, sehingga pembaca tetap di halaman yang sama.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import * as pdfjsLib from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
-import { unduhBlob } from '../../../services/bacaMateriService.js';
-import { ScrollDownIcon, MinusIcon, PlusIcon, ExpandIcon, CollapseIcon } from './BacaIcons.jsx';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import * as pdfjsLib from "pdfjs-dist";
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.js?url";
+import { unduhBlob } from "../../../services/bacaMateriService.js";
+import {
+  ScrollDownIcon,
+  MinusIcon,
+  PlusIcon,
+  ExpandIcon,
+  CollapseIcon,
+} from "./BacaIcons.jsx";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -40,7 +52,7 @@ function Halaman({ doc, nomor, lebar, rasio, root }) {
     if (!el || !root.current) return undefined;
     const io = new IntersectionObserver(
       ([e]) => e.isIntersecting && setTerlihat(true),
-      { root: root.current, rootMargin: '800px 0px' },
+      { root: root.current, rootMargin: "800px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -64,7 +76,7 @@ function Halaman({ doc, nomor, lebar, rasio, root }) {
       c.style.width = `${Math.floor(lebar)}px`;
       c.style.height = `${Math.floor(vp.height / dpr)}px`;
       setTinggi(Math.floor(vp.height / dpr));
-      task = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+      task = page.render({ canvasContext: c.getContext("2d"), viewport: vp });
       try {
         await task.promise;
       } catch {
@@ -101,7 +113,7 @@ export default function PdfViewer({ materiId, namaFile }) {
   const [zoom, setZoom] = useState(100);
   const [lebarArea, setLebarArea] = useState(0);
   const [layarPenuh, setLayarPenuh] = useState(false);
-  const [galat, setGalat] = useState('');
+  const [galat, setGalat] = useState("");
   const [memuat, setMemuat] = useState(true);
 
   // Posisi baca terakhir yang valid: halaman, fraksi di dalam halaman, dan apakah di dasar.
@@ -116,11 +128,32 @@ export default function PdfViewer({ materiId, namaFile }) {
   // Muat dokumen: file diambil dulu sebagai data (fetch), lalu diberikan ke pdf.js.
   // Cara ini sama dengan tombol Unduh dan tidak bergantung pada range-request.
   useEffect(() => {
+    // Ctrl + roda/cubitan di atas dokumen = zoom viewer (tetap dalam batas), bukan zoom browser
+    const waktuRoda = useRef(0);
+    useEffect(() => {
+      const el = area.current;
+      if (!el) return undefined;
+
+      const saatRoda = (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const sekarang = Date.now();
+        if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
+        waktuRoda.current = sekarang;
+        ubahZoom(e.deltaY < 0 ? 1 : -1);
+      };
+
+      // passive: false wajib agar preventDefault bekerja
+      el.addEventListener("wheel", saatRoda, { passive: false });
+      return () => el.removeEventListener("wheel", saatRoda);
+    }, [doc]);
+    
+    // Muat dokumen
     let batal = false;
     const ctrl = new AbortController();
     let task;
     setMemuat(true);
-    setGalat('');
+    setGalat("");
     (async () => {
       try {
         const { blob } = await unduhBlob(materiId, ctrl.signal);
@@ -138,8 +171,8 @@ export default function PdfViewer({ materiId, namaFile }) {
         setMemuat(false);
       } catch (e) {
         if (batal) return;
-        console.error('[PdfViewer] gagal memuat materi', materiId, e);
-        setGalat(e?.message || 'Tidak diketahui');
+        console.error("[PdfViewer] gagal memuat materi", materiId, e);
+        setGalat(e?.message || "Tidak diketahui");
         setMemuat(false);
       }
     })();
@@ -162,11 +195,12 @@ export default function PdfViewer({ materiId, namaFile }) {
 
   useEffect(() => {
     const f = () => setLayarPenuh(document.fullscreenElement === kartu.current);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
+    document.addEventListener("fullscreenchange", f);
+    return () => document.removeEventListener("fullscreenchange", f);
   }, []);
 
-  const lebarFit = lebarArea >= 720 ? lebarArea * 0.67 : Math.max(lebarArea - 56, 120);
+  const lebarFit =
+    lebarArea >= 720 ? lebarArea * 0.67 : Math.max(lebarArea - 56, 120);
   const lebarHalaman = Math.round((lebarFit * zoom) / 100);
 
   // ---------------------------------------------------------------------------
@@ -182,11 +216,12 @@ export default function PdfViewer({ materiId, namaFile }) {
   const bacaPosisi = useCallback(() => {
     const el = area.current;
     if (!el) return null;
-    const daftar = el.querySelectorAll('.bm-page');
+    const daftar = el.querySelectorAll(".bm-page");
     if (!daftar.length) return null;
 
     const atasArea = el.getBoundingClientRect().top;
-    const atasHalaman = (p) => p.getBoundingClientRect().top - atasArea + el.scrollTop;
+    const atasHalaman = (p) =>
+      p.getBoundingClientRect().top - atasArea + el.scrollTop;
     const garis = el.scrollTop + el.clientHeight / 3;
 
     let idx = 0;
@@ -198,12 +233,16 @@ export default function PdfViewer({ materiId, namaFile }) {
     // Di dasar area halaman terakhir pasti dianggap aktif (tanpa aturan ini, halaman
     // terakhir yang lebih pendek dari 2/3 tinggi area tidak akan pernah tercapai).
     const bisaGulir = el.scrollHeight > el.clientHeight + 2;
-    const diDasar = bisaGulir && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    const diDasar =
+      bisaGulir && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
     if (diDasar) idx = daftar.length - 1;
     else if (el.scrollTop <= 0) idx = 0;
 
     const p = daftar[idx];
-    const fraksi = Math.min(1, Math.max(0, (garis - atasHalaman(p)) / (p.offsetHeight || 1)));
+    const fraksi = Math.min(
+      1,
+      Math.max(0, (garis - atasHalaman(p)) / (p.offsetHeight || 1)),
+    );
     return { nomor: Number(p.dataset.page), fraksi, diDasar };
   }, []);
 
@@ -245,8 +284,14 @@ export default function PdfViewer({ materiId, namaFile }) {
     }
     const p = el.querySelector(`.bm-page[data-page="${nomor}"]`);
     if (!p) return;
-    const atas = p.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
-    el.scrollTop = Math.max(0, atas + fraksi * p.offsetHeight - el.clientHeight / 3);
+    const atas =
+      p.getBoundingClientRect().top -
+      el.getBoundingClientRect().top +
+      el.scrollTop;
+    el.scrollTop = Math.max(
+      0,
+      atas + fraksi * p.offsetHeight - el.clientHeight / 3,
+    );
   }, []);
 
   const akhiriPemulihan = useCallback(() => {
@@ -299,14 +344,17 @@ export default function PdfViewer({ materiId, namaFile }) {
   // Aksi toolbar
   // ---------------------------------------------------------------------------
   function ubahZoom(arah) {
-    setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)));
+    setZoom((z) =>
+      Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)),
+    );
   }
 
   function toggleLayarPenuh() {
     // Pastikan jangkar mencerminkan posisi sekarang sebelum layout berubah.
     hitungHalaman();
     try {
-      if (document.fullscreenElement) document.exitFullscreen?.()?.catch?.(() => {});
+      if (document.fullscreenElement)
+        document.exitFullscreen?.()?.catch?.(() => {});
       else kartu.current?.requestFullscreen?.()?.catch?.(() => {});
     } catch {
       /* browser menolak layar penuh */
@@ -314,22 +362,46 @@ export default function PdfViewer({ materiId, namaFile }) {
   }
 
   return (
-    <section ref={kartu} className={`bm-viewer${layarPenuh ? ' bm-viewer-penuh' : ''}`}>
+    <section
+      ref={kartu}
+      className={`bm-viewer${layarPenuh ? " bm-viewer-penuh" : ""}`}
+    >
       <div className="bm-toolbar">
         <div className="bm-toolbar-kiri">
           <ScrollDownIcon className="bm-toolbar-ikon" />
-          <strong className="bm-halaman">{total ? `${halaman}/${total}` : '–'}</strong>
+          <strong className="bm-halaman">
+            {total ? `${halaman}/${total}` : "–"}
+          </strong>
           <span className="bm-petunjuk">Gulir ke bawah untuk membaca</span>
         </div>
         <div className="bm-toolbar-kanan">
-          <button type="button" className="bm-tool" onClick={() => ubahZoom(-1)} disabled={zoom <= ZOOM_MIN} aria-label="Perkecil">
+          <button
+            type="button"
+            className="bm-tool"
+            onClick={() => ubahZoom(-1)}
+            disabled={zoom <= ZOOM_MIN}
+            aria-label="Perkecil"
+          >
             <MinusIcon />
           </button>
-          <span className="bm-zoom" aria-live="polite">{zoom}%</span>
-          <button type="button" className="bm-tool" onClick={() => ubahZoom(1)} disabled={zoom >= ZOOM_MAX} aria-label="Perbesar">
+          <span className="bm-zoom" aria-live="polite">
+            {zoom}%
+          </span>
+          <button
+            type="button"
+            className="bm-tool"
+            onClick={() => ubahZoom(1)}
+            disabled={zoom >= ZOOM_MAX}
+            aria-label="Perbesar"
+          >
             <PlusIcon />
           </button>
-          <button type="button" className="bm-tool" onClick={toggleLayarPenuh} aria-label={layarPenuh ? 'Keluar layar penuh' : 'Layar penuh'}>
+          <button
+            type="button"
+            className="bm-tool"
+            onClick={toggleLayarPenuh}
+            aria-label={layarPenuh ? "Keluar layar penuh" : "Layar penuh"}
+          >
             {layarPenuh ? <CollapseIcon /> : <ExpandIcon />}
           </button>
         </div>
@@ -354,9 +426,20 @@ export default function PdfViewer({ materiId, namaFile }) {
           </p>
         )}
         {doc && lebarArea > 0 && (
-          <div className="bm-pages" ref={halamanWrap} style={{ minWidth: lebarHalaman + 48 }}>
+          <div
+            className="bm-pages"
+            ref={halamanWrap}
+            style={{ minWidth: lebarHalaman + 48 }}
+          >
             {Array.from({ length: total }, (_, i) => (
-              <Halaman key={i + 1} doc={doc} nomor={i + 1} lebar={lebarHalaman} rasio={rasio} root={area} />
+              <Halaman
+                key={i + 1}
+                doc={doc}
+                nomor={i + 1}
+                lebar={lebarHalaman}
+                rasio={rasio}
+                root={area}
+              />
             ))}
           </div>
         )}
