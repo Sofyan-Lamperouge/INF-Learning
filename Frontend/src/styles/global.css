@@ -8822,7 +8822,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
 
 /* Kartu pengguna: 290 x 81, border #E9F0F5, radius 24 */
 .sd-user {
-  position: static;
+  position: relative;
 }
 
 .sd-user-button {
