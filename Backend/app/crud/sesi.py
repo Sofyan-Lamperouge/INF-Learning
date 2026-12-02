@@ -53,3 +53,12 @@ def hapus_semua_milik(db: Session, pengguna_id: int) -> None:
         synchronize_session=False
     )
     db.commit()
+
+
+def hapus_selain(db: Session, pengguna_id: int, sesi_id: int) -> None:
+    """Akhiri semua sesi pengguna kecuali sesi yang sedang dipakai (mis. setelah ganti kata sandi)."""
+    db.query(SesiLogin).filter(
+        SesiLogin.pengguna_id == pengguna_id,
+        SesiLogin.id != sesi_id,
+    ).delete(synchronize_session=False)
+    db.commit()

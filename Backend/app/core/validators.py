@@ -14,6 +14,22 @@ def validasi_nim(nilai: str) -> str:
     return nilai
 
 
+# Kata sandi baru: ASCII yang dapat dicetak tanpa spasi (kode 0x21-0x7E).
+POLA_KATA_SANDI = re.compile(r"[\x21-\x7E]+")
+
+
+def validasi_karakter_kata_sandi(nilai: str) -> str:
+    """Tolak emoji, spasi, karakter kontrol, dan huruf non-ASCII pada kata sandi baru.
+
+    Memakai fullmatch, bukan ^...$: di Python, $ meloloskan baris baru di akhir teks.
+    """
+    if not POLA_KATA_SANDI.fullmatch(nilai):
+        raise ValueError(
+            "Kata sandi hanya boleh berisi huruf, angka, dan simbol (tanpa spasi atau emoji)"
+        )
+    return nilai
+
+
 # Pemeriksaan bentuk email yang sederhana (tanpa dependensi tambahan).
 POLA_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
