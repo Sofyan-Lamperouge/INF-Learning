@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/dashboard/DashboardLayout.jsx";
 import {
   isiFileSesuai,
+  namaFileGanda,
   PESAN_FILE_PALSU,
+  PESAN_NAMA_GANDA,
 } from "../../utils/fileSignature.js";
 
 // Batas ukuran file maksimal (10 MB) dan ekstensi file yang diizinkan
@@ -43,6 +45,12 @@ export default function UploadMateriPage() {
     }
     const extension = selected.name.split(".").pop()?.toLowerCase();
     if (!ALLOWED_EXTENSIONS.includes(extension)) {
+      if (namaFileGanda(selected.name)) {
+        setFile(null);
+        event.target.value = "";
+        setError(PESAN_NAMA_GANDA);
+        return;
+      }
       setFile(null);
       event.target.value = "";
       setError("Format file harus PDF, DOCX, atau PPTX.");

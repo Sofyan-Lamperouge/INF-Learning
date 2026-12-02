@@ -26,3 +26,18 @@ export async function isiFileSesuai(file, extension) {
 
 export const PESAN_FILE_PALSU =
   "Isi file tidak sesuai dengan ekstensinya. File ditolak karena kemungkinan telah dimanipulasi.";
+
+  // Ekstensi lain yang tidak boleh ada di tengah nama (mis. laporan.jpg.pdf)
+const EKSTENSI_TERLARANG = [
+  "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg",
+  "exe", "bat", "cmd", "js", "php", "html", "htm", "zip", "rar",
+];
+
+// true bila nama memiliki ekstensi ganda: bagian di antara titik pertama dan ekstensi terakhir
+export function namaFileGanda(nama) {
+  const bagian = String(nama).toLowerCase().split(".");
+  return bagian.slice(1, -1).some((b) => EKSTENSI_TERLARANG.includes(b.trim()));
+}
+
+export const PESAN_NAMA_GANDA =
+  "Nama file tidak boleh mengandung ekstensi lain (misalnya .jpg) sebelum ekstensi file. Ganti nama file lalu coba lagi.";
