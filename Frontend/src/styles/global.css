@@ -10651,6 +10651,26 @@ button[aria-label^="Hapus materi"]:focus-visible {
 .bm-status-office { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; margin: 0; text-align: center; background: #fff; pointer-events: none; }
 .bm-footer-office { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
+/* Halaman baca materi: tetap rapi pada zoom browser tinggi (layar efektif sempit) */
+.bm-semester {
+  white-space: nowrap;
+}
+
+.bm-header-isi,
+.bm-header-info,
+.bm-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bm-meta {
+  min-width: 0;
+}
+
+.bm-footer {
+  overflow-wrap: anywhere;
+}
+
 /* ============================================================
    HALAMAN PROFIL MAHASISWA — tempel di AKHIR global.css
    Kelas berawalan pf-. Memakai --u, --sd-shadow, --sd-radius dari .sd-layout.
