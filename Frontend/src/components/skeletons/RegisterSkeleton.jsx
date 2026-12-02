@@ -18,11 +18,11 @@ export default function RegisterSkeleton() {
           <div className="sk-box sk-label"></div>
           <div className="sk-box sk-field"></div>
 
-          {/* Field 2 — Password */}
+          {/* Field 2 — Email */}
           <div className="sk-box sk-label"></div>
           <div className="sk-box sk-field"></div>
 
-          {/* ✅ Field 3 — Konfirmasi Password (KEMBALI) */}
+          {/* Field 3 — Password */}
           <div className="sk-box sk-label"></div>
           <div className="sk-box sk-field"></div>
 

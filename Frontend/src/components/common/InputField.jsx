@@ -4,9 +4,14 @@ export default function InputField({
   type = 'text',
   value,
   onChange,
+  onBlur,
   placeholder,
   required = false,
   error = '',
+  autoComplete,
+  autoFocus = false,
+  maxLength,
+  inputMode,
 }) {
   return (
     <div className="input-field">
@@ -22,8 +27,13 @@ export default function InputField({
         type={type}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         placeholder={placeholder}
         required={required}
+        autoComplete={autoComplete}
+        autoFocus={autoFocus}
+        maxLength={maxLength}
+        inputMode={inputMode}
         className={
           error
             ? 'input-error'

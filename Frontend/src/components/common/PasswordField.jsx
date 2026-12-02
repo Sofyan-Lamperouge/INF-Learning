@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { passwordMemuatKarakterTerlarang } from '../../utils/validators.js';
 
 /* ============================================================
    IKON MATA — Inline SVG
@@ -55,22 +54,15 @@ function checkPasswordRequirements(password) {
   return {
     minLength: password.length >= 8,
     hasUppercase: /[A-Z]/.test(password),
-    hasLowercase: /[a-z]/.test(password), // [BARU D-02] huruf kecil
     hasNumber: /[0-9]/.test(password),
-    // Hanya tanda baca ASCII. Emoji dan spasi TIDAK dihitung sebagai karakter spesial.
-    // [DIPERBAIKI] sebelumnya /[^A-Za-z0-9\s]/ yang ikut meloloskan emoji dan huruf non-ASCII.
-    hasSymbol: /[!-\/:-@\[-`{-~]/.test(password),
+    hasSymbol: /[^A-Za-z0-9]/.test(password),
   };
 }
 
-function getStrengthLevel(requirements, adaKarakterTerlarang) {
-  // Password yang akan ditolak (mis. berisi emoji) tidak boleh tampil "kuat".
-  if (adaKarakterTerlarang) return 'weak';
-  // [DIUBAH D-02] jumlah syarat dihitung dari objek, bukan angka tetap (sebelumnya 4).
-  const total = Object.keys(requirements).length;
+function getStrengthLevel(requirements) {
   const met = Object.values(requirements).filter(Boolean).length;
   if (met === 0) return 'empty';
-  if (met < total) return 'weak';
+  if (met < 4) return 'weak';
   return 'strong';
 }
 
@@ -86,22 +78,21 @@ export default function PasswordField({
   placeholder = 'Masukkan Password',
   error = '',
   showStrength = false,
+  hint = null,
+  autoFocus = false,
+  autoComplete = 'new-password',
 }) {
   const [show, setShow] = useState(false);
 
   const requirements = checkPasswordRequirements(value);
-  const jumlahSyarat = Object.keys(requirements).length; // [BARU D-02] = jumlah batang
-  const adaKarakterTerlarang = passwordMemuatKarakterTerlarang(value);
-  const strength = getStrengthLevel(requirements, adaKarakterTerlarang);
-  const terpenuhi = Object.values(requirements).filter(Boolean).length;
-  // Batang kekuatan tidak pernah penuh jika ada karakter terlarang.
-  const metCount = adaKarakterTerlarang
-    ? Math.min(terpenuhi, jumlahSyarat - 1)
-    : terpenuhi;
+  const strength = getStrengthLevel(requirements);
+  const metCount = Object.values(requirements).filter(Boolean).length;
 
   return (
     <div className="input-field">
       <label htmlFor={name}>{label}</label>
+
+      {hint && <p className="input-hint">{hint}</p>}
 
       <div className={`input-with-icon ${error ? 'input-error' : ''}`}>
         <input
@@ -111,7 +102,8 @@ export default function PasswordField({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          autoComplete="new-password"
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
         />
 
         <button
@@ -128,14 +120,11 @@ export default function PasswordField({
         <div className={`password-strength password-strength--${strength}`}>
           <span className="password-strength-label">Kekuatan</span>
 
-          {/* [DIUBAH D-02] jumlah batang mengikuti jumlah syarat (sebelumnya 4 batang tetap) */}
           <div className="password-strength-bars">
-            {Array.from({ length: jumlahSyarat }, (_, i) => (
-              <span
-                key={i}
-                className={`password-strength-bar ${metCount >= i + 1 ? 'active' : ''}`}
-              ></span>
-            ))}
+            <span className={`password-strength-bar ${metCount >= 1 ? 'active' : ''}`}></span>
+            <span className={`password-strength-bar ${metCount >= 2 ? 'active' : ''}`}></span>
+            <span className={`password-strength-bar ${metCount >= 3 ? 'active' : ''}`}></span>
+            <span className={`password-strength-bar ${metCount >= 4 ? 'active' : ''}`}></span>
           </div>
 
           <ul className="password-strength-checklist">
@@ -150,13 +139,6 @@ export default function PasswordField({
                 {requirements.hasUppercase ? '✓' : ''}
               </span>
               Huruf kapital (A–Z)
-            </li>
-            {/* [BARU D-02] */}
-            <li className={requirements.hasLowercase ? 'checked' : ''}>
-              <span className="password-strength-check">
-                {requirements.hasLowercase ? '✓' : ''}
-              </span>
-              Huruf kecil (a–z)
             </li>
             <li className={requirements.hasNumber ? 'checked' : ''}>
               <span className="password-strength-check">

@@ -70,32 +70,11 @@ export function validateNimAdmin(value) {
 // VALIDASI PASSWORD — REGISTER
 // ============================================================
 
-// Karakter yang boleh dipakai pada password saat registrasi:
-// ASCII yang dapat dicetak, tanpa spasi (huruf, angka, simbol). Emoji ditolak.
-// Aturan ini satu-satunya sumber: dipakai oleh validatePassword di bawah
-// dan oleh indikator kekuatan di PasswordField.jsx.
-const PASSWORD_KARAKTER_DIIZINKAN = /^[\x21-\x7E]+$/;
-
-// true jika password memuat karakter terlarang (emoji, spasi, huruf non-ASCII, tab, dst.).
-// Password kosong dianggap belum memuat karakter terlarang.
-export function passwordMemuatKarakterTerlarang(value) {
-  const password = String(value ?? '');
-  return password.length > 0 && !PASSWORD_KARAKTER_DIIZINKAN.test(password);
-}
-
 export function validatePassword(value) {
   const password = String(value ?? '');
 
   if (!password) {
     return 'Password wajib diisi.';
-  }
-
-  if (/\s/.test(password)) {
-    return 'Password tidak boleh mengandung spasi.';
-  }
-
-  if (passwordMemuatKarakterTerlarang(password)) {
-    return 'Password hanya boleh berisi huruf, angka, dan simbol (tanpa spasi atau emoji).';
   }
 
   if (password.length < 8) {
@@ -105,10 +84,6 @@ export function validatePassword(value) {
   if (password.length > 72) {
     return 'Password maksimal 72 karakter.';
   }
-  // Backend membatasi 72 byte (batas bcrypt), bukan 72 karakter
-  if (new TextEncoder().encode(password).length > 72) {
-    return 'Password melebihi batas maksimal 72 karakter.';
-  }
 
   return '';
 }
@@ -117,8 +92,6 @@ export function validatePassword(value) {
 // VALIDASI PASSWORD — LOGIN
 // Login hanya memeriksa apakah password kosong.
 // Password salah atau terlalu pendek ditangani dari respons backend.
-// (Sengaja TIDAK memakai aturan karakter di atas: akun lama yang passwordnya
-//  berisi spasi atau emoji harus tetap bisa login.)
 // ============================================================
 
 export function validatePasswordLogin(value) {
@@ -126,6 +99,68 @@ export function validatePasswordLogin(value) {
 
   if (!password) {
     return 'Password wajib diisi.';
+  }
+
+  return '';
+}
+
+// ============================================================
+// VALIDASI EMAIL — REGISTRASI & LUPA PASSWORD
+// Pola sama dengan backend (app/core/validators.py).
+// ============================================================
+
+const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function validateEmail(value) {
+  const email = String(value ?? '').trim();
+
+  if (!email) {
+    return 'Email wajib diisi!';
+  }
+
+  if (email.length > 255 || !EMAIL_REGEX.test(email)) {
+    return 'Format Email Salah! Cth: nama@email.com';
+  }
+
+  return '';
+}
+
+// ============================================================
+// VALIDASI PASSWORD BARU — RESET PASSWORD
+// Ketentuan (sesuai desain): minimal 8 karakter, 1 huruf kapital,
+// 1 angka, 1 simbol. Hanya ASCII yang bisa dicetak, tanpa spasi/emoji
+// (sama dengan aturan backend).
+// ============================================================
+
+const ASCII_TANPA_SPASI = /^[\x21-\x7E]+$/;
+
+export function validatePasswordBaru(value) {
+  const password = String(value ?? '');
+
+  if (!password) {
+    return 'Password baru wajib diisi.';
+  }
+
+  const memenuhi =
+    password.length >= 8 &&
+    password.length <= 72 &&
+    ASCII_TANPA_SPASI.test(password) &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password);
+
+  return memenuhi ? '' : 'Password belum memenuhi ketentuan.';
+}
+
+export function validateKonfirmasiPassword(password, konfirmasi) {
+  const nilai = String(konfirmasi ?? '');
+
+  if (!nilai) {
+    return 'Konfirmasi password wajib diisi.';
+  }
+
+  if (nilai !== password) {
+    return 'Password tidak cocok.';
   }
 
   return '';

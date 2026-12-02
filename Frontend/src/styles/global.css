@@ -11055,3 +11055,286 @@ button[aria-label^="Hapus materi"]:focus-visible {
   .bt-kontak { padding: 20px 18px; }
   .bt-pesan { padding: 12px 16px; }
 }
+
+/* ============================================================
+   LUPA / RESET PASSWORD (Figma: Forgot Password & Reset Password)
+   - Link "Lupa Password?" di halaman login
+   - Pop up (modal) dengan latar blur
+   - Field Email di halaman registrasi
+   ============================================================ */
+
+/* ---------- Link "Lupa Password?" (rata kanan di bawah password) ---------- */
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(var(--u) * 4);
+}
+
+.forgot-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1e6f9e;
+  font-family: inherit;
+  font-size: calc(var(--u) * 20);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.forgot-link:hover {
+  color: #4fb6f0;
+}
+
+/* Jarak ke tombol Masuk (sama dengan state tanpa link: 40) */
+form .forgot-row + .btn-primary {
+  margin-top: calc(var(--u) * 40);
+}
+
+/* ---------- Pop up ---------- */
+.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(214, 226, 236, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: "Poppins", system-ui, sans-serif;
+  animation: auth-modal-fade 0.18s ease-out;
+}
+
+@keyframes auth-modal-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  margin: auto;
+  padding: 32px;
+  border: 2px solid #e2e8f0;
+  border-radius: 32px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(30, 80, 120, 0.18);
+  text-align: center;
+  animation: auth-modal-pop 0.2s ease-out;
+}
+
+@keyframes auth-modal-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+.auth-modal *,
+.auth-modal *::before,
+.auth-modal *::after {
+  box-sizing: border-box;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #404040;
+  cursor: pointer;
+}
+
+.auth-modal-close:hover {
+  color: #dc2626;
+}
+
+.auth-modal-maskot {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 210px;
+  margin: 8px auto 4px;
+  object-fit: contain;
+}
+
+.auth-modal-title {
+  margin: 8px 0 12px;
+  color: #404040;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.auth-modal-text {
+  margin: 0 auto 24px;
+  max-width: 460px;
+  color: #6b7280;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Field di dalam pop up */
+.auth-modal-field,
+.auth-modal .input-field {
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+.auth-modal-field label,
+.auth-modal .input-field label {
+  display: block;
+  margin: 0 0 6px;
+  color: #404040;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.auth-modal-field input,
+.auth-modal .input-field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid #e2ecf5;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #404040;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-modal-field input::placeholder,
+.auth-modal .input-field input::placeholder {
+  color: #9ca3af;
+  opacity: 1;
+}
+
+.auth-modal-field input:focus,
+.auth-modal .input-field input:focus {
+  border-color: #4fb6f0;
+  box-shadow: 0 0 0 3px rgba(139, 212, 255, 0.35);
+}
+
+.auth-modal-field input.is-error,
+.auth-modal .input-with-icon.input-error input {
+  border-color: #dc2626;
+  box-shadow: none;
+}
+
+.auth-modal-field input.is-failed {
+  background: #fee2e2;
+}
+
+/* Field password: ikon mata di dalam pop up */
+.auth-modal .input-with-icon input {
+  padding-right: 52px;
+}
+
+.auth-modal .input-with-icon .icon-btn {
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  font-size: 24px;
+}
+
+/* Teks ketentuan di bawah label "Password Baru" */
+.input-hint {
+  margin: 0 0 8px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.input-hint-star {
+  color: #dc2626;
+}
+
+/* Pesan error: teks merah kecil di bawah field (tanpa kotak) */
+.auth-modal-error {
+  margin: -4px 0 12px;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* Tombol Batal / Kirim / Simpan / Tutup */
+.auth-modal-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.auth-modal-btn {
+  flex: 1;
+  height: 54px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-modal-btn--ghost {
+  border-color: #e2e8f0;
+  background: #ffffff;
+  color: #6b7280;
+}
+
+.auth-modal-btn--ghost:hover {
+  background: #f8fafc;
+}
+
+.auth-modal-btn--primary {
+  background: #55b5ef;
+  color: #ffffff;
+}
+
+.auth-modal-btn--primary:hover:not(:disabled) {
+  background: #3fa5e6;
+}
+
+.auth-modal-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .auth-modal {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+
+  .auth-modal-maskot {
+    height: 150px;
+  }
+
+  .auth-modal-title {
+    font-size: 26px;
+  }
+
+  .auth-modal-text {
+    font-size: 15px;
+  }
+}

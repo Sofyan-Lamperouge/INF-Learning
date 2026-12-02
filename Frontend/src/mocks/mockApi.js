@@ -42,7 +42,7 @@ export async function mockLogin({ nim, password }) {
    Hanya menerima nim & password (konfirmasi opsional)
    ============================================================ */
    
-export async function mockRegister({ nim, password, konfirmasiPassword }) {
+export async function mockRegister({ nim, password, konfirmasiPassword }) {  // email diterima tapi tidak dipakai di mock
   await delay(DELAY);
 
   // 1. Cek format NIM
@@ -70,6 +70,32 @@ export async function mockRegister({ nim, password, konfirmasiPassword }) {
     nama: 'Budi Santoso',
     status: 'aktif',
     dibuat_pada: new Date().toISOString(),
+  };
+}
+
+/* ============================================================
+   POST /auth/lupa-kata-sandi  &  POST /auth/reset-kata-sandi
+   ============================================================ */
+export async function mockForgotPassword() {
+  await delay(DELAY);
+  return {
+    detail:
+      'Jika email terdaftar, tautan untuk mengatur ulang kata sandi sudah dikirim.',
+  };
+}
+
+export async function mockResetPassword({ token }) {
+  await delay(DELAY);
+
+  if (!token || token === 'kedaluwarsa') {
+    throw new ApiError(
+      'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.',
+      400,
+    );
+  }
+
+  return {
+    detail: 'Kata sandi berhasil diperbarui. Silakan login dengan kata sandi baru.',
   };
 }
 

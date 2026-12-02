@@ -8,7 +8,11 @@ import PasswordField from '../../components/common/PasswordField.jsx';
 import ErrorMessage from '../../components/common/ErrorMessage.jsx';
 import SuccessMessage from '../../components/common/SuccessMessage.jsx';
 import RegisterSkeleton from '../../components/skeletons/RegisterSkeleton.jsx';
-import { validateNim, validatePassword } from '../../utils/validators.js';
+import {
+  validateNim,
+  validateEmail,
+  validatePassword,
+} from '../../utils/validators.js';
 
 // D-13: pesan validasi NIM baru muncul setelah user mengetik minimal 4 karakter.
 const NIM_MIN_VALIDASI = 4;
@@ -16,9 +20,13 @@ const NIM_MIN_VALIDASI = 4;
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ nim: '', password: '' });
-  const [errors, setErrors] = useState({ nim: '', password: '' });
-  const [touched, setTouched] = useState({ nim: false, password: false });
+  const [form, setForm] = useState({ nim: '', email: '', password: '' });
+  const [errors, setErrors] = useState({ nim: '', email: '', password: '' });
+  const [touched, setTouched] = useState({
+    nim: false,
+    email: false,
+    password: false,
+  });
   const [submitted, setSubmitted] = useState(false); // D-13
   const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState('');
@@ -39,6 +47,8 @@ export default function RegisterPage() {
       const perluCek =
         submitted || value.trim().length >= NIM_MIN_VALIDASI;
       errorMessage = perluCek ? validateNim(value) : '';
+    } else if (name === 'email') {
+      errorMessage = validateEmail(value);
     } else if (name === 'password') {
       errorMessage = validatePassword(value);
     }
@@ -51,9 +61,28 @@ export default function RegisterPage() {
 
     setForm((current) => ({ ...current, [name]: value }));
     setTouched((current) => ({ ...current, [name]: true }));
-    validateField(name, value);
+
+    if (name === 'email') {
+      // Email: jangan menegur saat user baru mulai mengetik.
+      // Validasi ulang hanya jika sudah ada pesan atau sudah pernah menekan Daftar,
+      // supaya pesan hilang begitu isiannya diperbaiki.
+      if (submitted || errors.email) {
+        validateField(name, value);
+      }
+    } else {
+      validateField(name, value);
+    }
+
     setServerError('');
     setSuccess('');
+  }
+
+  // Email divalidasi saat field kehilangan fokus (jika sudah diisi).
+  function handleEmailBlur() {
+    if (form.email.trim()) {
+      validateField('email', form.email);
+      setTouched((current) => ({ ...current, email: true }));
+    }
   }
 
   async function handleSubmit(event) {
@@ -63,23 +92,26 @@ export default function RegisterPage() {
     setSubmitted(true); // D-13
 
     const nim = form.nim.trim();
+    const email = form.email.trim();
     const nextErrors = {
       nim: validateNim(nim),
+      email: validateEmail(email),
       password: validatePassword(form.password),
     };
 
     setErrors(nextErrors);
-    setTouched({ nim: true, password: true });
+    setTouched({ nim: true, email: true, password: true });
 
     if (Object.values(nextErrors).some(Boolean)) return;
 
     try {
       setLoading(true);
 
+      // D-07: hanya field yang ada di form (NIM, email, password).
       await register({
         nim,
+        email,
         password: form.password,
-        konfirmasiPassword: form.password,
       });
 
       setSuccess(
@@ -95,7 +127,20 @@ export default function RegisterPage() {
     } catch (error) {
       console.error('Registrasi gagal:', error);
 
-      if (error instanceof ApiError && error.status === 409) {
+      const pesanEmail =
+        error instanceof ApiError && /email/i.test(error.message || '');
+
+      if (error instanceof ApiError && pesanEmail) {
+        // Email sudah dipakai akun lain / format ditolak backend.
+        setTouched((current) => ({ ...current, email: true }));
+        setErrors((current) => ({
+          ...current,
+          email:
+            error.status === 409
+              ? 'Email sudah dipakai.'
+              : 'Format Email Salah! Cth: nama@email.com',
+        }));
+      } else if (error instanceof ApiError && error.status === 409) {
         // D-12: NIM sudah terdaftar / akun sudah aktif
         // -> tampilkan sebagai pesan validasi pada field NIM.
         setTouched((current) => ({ ...current, nim: true }));
@@ -157,6 +202,25 @@ export default function RegisterPage() {
 
                 {touched.nim && errors.nim && (
                   <ErrorMessage message={errors.nim} variant="field" />
+                )}
+
+                <InputField
+                  label="Email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={255}
+                  value={form.email}
+                  onChange={handleChange}
+                  onBlur={handleEmailBlur}
+                  placeholder="Contoh: nama@email.com"
+                  error={touched.email ? errors.email : ''}
+                  required
+                />
+
+                {touched.email && errors.email && (
+                  <ErrorMessage message={errors.email} variant="field" />
                 )}
 
                 <PasswordField
