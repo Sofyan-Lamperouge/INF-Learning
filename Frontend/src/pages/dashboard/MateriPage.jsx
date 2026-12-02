@@ -8,7 +8,7 @@ import DeleteMateriModal from "../../components/dashboard/DeleteMateriModal.jsx"
 import { getMateriList, deleteMateri } from "../../services/materiService.js";
 import { NETWORK_CODE } from "../../services/api.js";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE_OPTIONS = [10, 50, 100];
 
 // Backend menyimpan nama file asli di materi.nama_file dan menjamin unik:
 // file bernama sama diberi akhiran, mis. PBO.pdf -> PBO(1).pdf -> PBO(2).pdf.
@@ -44,6 +44,7 @@ export default function MateriPage() {
   const [semester, setSemester] = useState("");
   const [mataKuliah, setMataKuliah] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Kunci yang berubah seketika (tidak menunggu render) agar klik ganda
@@ -63,7 +64,7 @@ export default function MateriPage() {
             mataKuliah,
             q: search,
             page,
-            limit: PAGE_SIZE,
+            limit: pageSize,
           });
 
           if (!active) return;
@@ -87,7 +88,7 @@ export default function MateriPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [semester, mataKuliah, search, page, reloadKey]);
+  }, [semester, mataKuliah, search, page, pageSize, reloadKey]);
 
   // Saat koneksi internet kembali, sinkronkan daftar dengan data di server.
   // (Hook ini harus tetap berada SEBELUM `if (loading) return ...` di bawah,
@@ -353,7 +354,7 @@ export default function MateriPage() {
                 ) : (
                   materiList.map((materi, index) => (
                     <tr key={materi.id}>
-                      <td>{(page - 1) * PAGE_SIZE + index + 1}</td>
+                      <td>{(page - 1) * pageSize + index + 1}</td>
                       <td>
                         <span
                           className={`badge-semester ${getSemesterBadge(materi.semester)}`}
@@ -477,9 +478,27 @@ export default function MateriPage() {
 
           {/* === 4. FOOTER PAGINASI === */}
           <div className="materi-pagination">
-            <span className="pagination-text">
-              Menampilkan {materiList.length} dari {meta.total} materi
-            </span>
+            <div className="footer-kiri">
+              <label className="page-size">
+                Baris per halaman
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setPageSize(Number(e.target.value));
+                    setPage(1);
+                  }}
+                >
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="pagination-text">
+                Menampilkan {materiList.length} dari {meta.total} materi
+              </span>
+            </div>
             <div className="pagination-buttons">
               <button
                 className="btn-page"

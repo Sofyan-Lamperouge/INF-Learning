@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { login } from "../../services/authService.js";
 import { ApiError } from "../../services/api.js";
@@ -9,11 +9,20 @@ import PasswordField from "../../components/common/PasswordField.jsx";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
 import SuccessMessage from "../../components/common/SuccessMessage.jsx";
 import LoginSkeleton from "../../components/skeletons/LoginSkeleton.jsx";
+import ForgotPasswordModal from "../../components/auth/ForgotPasswordModal.jsx";
+import ResetPasswordModal from "../../components/auth/ResetPasswordModal.jsx";
 import { validateNimLogin } from "../../utils/validators.js";
 
-export default function LoginPage() {
+// mode="reset" dipakai route /reset-password: halaman login tetap tampil
+// sebagai latar, lalu pop up "Buat Password Baru" langsung terbuka.
+export default function LoginPage({ mode = "login" }) {
   const navigate = useNavigate();
   const { loginSuccess } = useAuth();
+  const [searchParams] = useSearchParams();
+  const resetToken = searchParams.get("token") || "";
+
+  // Pop up yang sedang terbuka: null | "forgot" | "reset"
+  const [modal, setModal] = useState(mode === "reset" ? "reset" : null);
 
   const [form, setForm] = useState({ nim: "", password: "" });
   const [errors, setErrors] = useState({ nim: "", password: "" });
@@ -125,6 +134,14 @@ export default function LoginPage() {
     }
   }
 
+  function tutupModal() {
+    const dariLinkReset = modal === "reset";
+    setModal(null);
+
+    // Keluar dari /reset-password supaya token tidak tertinggal di URL.
+    if (dariLinkReset) navigate("/login", { replace: true });
+  }
+
   if (booting) return <LoginSkeleton />;
 
   return (
@@ -179,6 +196,16 @@ export default function LoginPage() {
                   <ErrorMessage message={errors.password} variant="field" />
                 )}
 
+                <div className="forgot-row">
+                  <button
+                    type="button"
+                    className="forgot-link"
+                    onClick={() => setModal("forgot")}
+                  >
+                    Lupa Password?
+                  </button>
+                </div>
+
                 <button
                   className="btn-primary"
                   type="submit"
@@ -195,6 +222,11 @@ export default function LoginPage() {
           </div>
         </section>
       </div>
+
+      {modal === "forgot" && <ForgotPasswordModal onClose={tutupModal} />}
+      {modal === "reset" && (
+        <ResetPasswordModal token={resetToken} onClose={tutupModal} />
+      )}
     </main>
   );
 }

@@ -103,3 +103,65 @@ export function validatePasswordLogin(value) {
 
   return '';
 }
+
+// ============================================================
+// VALIDASI EMAIL — REGISTRASI & LUPA PASSWORD
+// Pola sama dengan backend (app/core/validators.py).
+// ============================================================
+
+const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function validateEmail(value) {
+  const email = String(value ?? '').trim();
+
+  if (!email) {
+    return 'Email wajib diisi!';
+  }
+
+  if (email.length > 255 || !EMAIL_REGEX.test(email)) {
+    return 'Format Email Salah! Cth: nama@email.com';
+  }
+
+  return '';
+}
+
+// ============================================================
+// VALIDASI PASSWORD BARU — RESET PASSWORD
+// Ketentuan (sesuai desain): minimal 8 karakter, 1 huruf kapital,
+// 1 angka, 1 simbol. Hanya ASCII yang bisa dicetak, tanpa spasi/emoji
+// (sama dengan aturan backend).
+// ============================================================
+
+const ASCII_TANPA_SPASI = /^[\x21-\x7E]+$/;
+
+export function validatePasswordBaru(value) {
+  const password = String(value ?? '');
+
+  if (!password) {
+    return 'Password baru wajib diisi.';
+  }
+
+  const memenuhi =
+    password.length >= 8 &&
+    password.length <= 72 &&
+    ASCII_TANPA_SPASI.test(password) &&
+    /[A-Z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password);
+
+  return memenuhi ? '' : 'Password belum memenuhi ketentuan.';
+}
+
+export function validateKonfirmasiPassword(password, konfirmasi) {
+  const nilai = String(konfirmasi ?? '');
+
+  if (!nilai) {
+    return 'Konfirmasi password wajib diisi.';
+  }
+
+  if (nilai !== password) {
+    return 'Password tidak cocok.';
+  }
+
+  return '';
+}

@@ -13,6 +13,8 @@ import {
   mockGetMe,
   mockLogin,
   mockRegister,
+  mockForgotPassword,
+  mockResetPassword,
 } from '../mocks/mockApi.js';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
@@ -50,21 +52,52 @@ export async function login({ nim, password }) {
 /* ============================================================
    REGISTER (Aktivasi Akun)  <-- DIPERBAIKI
    ============================================================ */
-export async function register({
-  nim,
-  password,
-  konfirmasiPassword = password, // [BARU] default = password
-}) {
+export async function register({ nim, email, password }) {
   if (USE_MOCK) {
-    return mockRegister({ nim, password, konfirmasiPassword });
+    return mockRegister({ nim, email, password });
   }
 
   return request('/auth/registrasi', {
     method: 'POST',
     body: JSON.stringify({
       nomor_induk: nim,
+      email,
       kata_sandi: password,
-      konfirmasi_kata_sandi: konfirmasiPassword,
+    }),
+  });
+}
+
+
+/* ============================================================
+   LUPA PASSWORD — kirim link reset ke email
+   Backend selalu membalas sama (email terdaftar atau tidak).
+   ============================================================ */
+export async function forgotPassword(email) {
+  if (USE_MOCK) {
+    return mockForgotPassword(email);
+  }
+
+  return request('/auth/lupa-kata-sandi', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+
+/* ============================================================
+   RESET PASSWORD — simpan password baru memakai token dari email
+   ============================================================ */
+export async function resetPassword({ token, password }) {
+  if (USE_MOCK) {
+    return mockResetPassword({ token, password });
+  }
+
+  return request('/auth/reset-kata-sandi', {
+    method: 'POST',
+    body: JSON.stringify({
+      token,
+      kata_sandi: password,
+      konfirmasi_kata_sandi: password,
     }),
   });
 }

@@ -78,6 +78,9 @@ export default function PasswordField({
   placeholder = 'Masukkan Password',
   error = '',
   showStrength = false,
+  hint = null,
+  autoFocus = false,
+  autoComplete = 'new-password',
 }) {
   const [show, setShow] = useState(false);
 
@@ -89,6 +92,8 @@ export default function PasswordField({
     <div className="input-field">
       <label htmlFor={name}>{label}</label>
 
+      {hint && <p className="input-hint">{hint}</p>}
+
       <div className={`input-with-icon ${error ? 'input-error' : ''}`}>
         <input
           id={name}
@@ -97,7 +102,8 @@ export default function PasswordField({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          autoComplete="new-password"
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
         />
 
         <button

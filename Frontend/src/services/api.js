@@ -5,7 +5,12 @@ const REQUEST_TIMEOUT_MS = 15_000;
 // Upload file (maks. 10 MB) butuh waktu lebih lama dari request biasa.
 const UPLOAD_TIMEOUT_MS = 60_000;
 
-const PUBLIC_PATHS = ["/auth/login", "/auth/registrasi"];
+const PUBLIC_PATHS = [
+  "/auth/login",
+  "/auth/registrasi",
+  "/auth/lupa-kata-sandi",
+  "/auth/reset-kata-sandi",
+];
 
 // Kode untuk kegagalan di level jaringan (status 0).
 // Penyebabnya dibedakan karena artinya berbeda:

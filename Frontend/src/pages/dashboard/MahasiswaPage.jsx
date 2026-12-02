@@ -30,7 +30,7 @@ import {
   toFormValues,
 } from "../../utils/mahasiswaStatus.js";
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE_OPTIONS = [10, 50, 100];
 const ANGKATAN_OPTIONS = getAngkatanOptions(null, 16);
 
 // Sesuai Figma: ikon hapus abu-abu (nonaktif/tidak bisa diklik) pada mahasiswa Aktif,
@@ -61,6 +61,7 @@ export default function MahasiswaPage() {
   const [angkatan, setAngkatan] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Alur pop up: null | form | confirm | added | updated | delete | deleted
@@ -98,7 +99,7 @@ export default function MahasiswaPage() {
           angkatan,
           status,
           page,
-          limit: PAGE_SIZE,
+          limit: pageSize,
         });
 
         if (!active) return;
@@ -126,7 +127,7 @@ export default function MahasiswaPage() {
     return () => {
       active = false;
     };
-  }, [search, angkatan, status, page, reloadKey]);
+  }, [search, angkatan, status, page, pageSize, reloadKey]);
 
   // Sembunyikan tooltip saat halaman di-scroll / diubah ukurannya.
   useEffect(() => {
@@ -332,7 +333,7 @@ export default function MahasiswaPage() {
 
       return (
         <tr key={mahasiswa.id}>
-          <td className="col-no">{(page - 1) * PAGE_SIZE + index + 1}</td>
+          <td className="col-no">{(page - 1) * pageSize + index + 1}</td>
           <td className="col-status">
             <span
               className={`mahasiswa-status mahasiswa-status--${getStatusKey(mahasiswa.status)}`}
@@ -509,9 +510,27 @@ export default function MahasiswaPage() {
         </div>
 
         <footer className="mahasiswa-footer">
-          <p>
-            Menampilkan {items.length} dari {total} mahasiswa
-          </p>
+          <div className="footer-kiri">
+            <label className="page-size">
+              Baris per halaman
+              <select
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setPage(1);
+                }}
+              >
+                {PAGE_SIZE_OPTIONS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              Menampilkan {items.length} dari {total} mahasiswa
+            </p>
+          </div>
 
           <nav className="mahasiswa-pagination" aria-label="Paginasi mahasiswa">
             <button
