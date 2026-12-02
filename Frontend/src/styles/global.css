@@ -5445,7 +5445,9 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 .badge-s7 { background: #8b5cf6; } /* Ungu */
 .badge-s8 { background: #ec4899; } /* Pink */
  
-/* --- Footer Paginasi --- */
+/* ----------------------------------------
+              FOOTER PAGINATION
+   ---------------------------------------- */
 .materi-pagination {
   display: flex;
   justify-content: space-between;
@@ -5495,6 +5497,40 @@ div.dashboard-bottom-grid .btn-tambah:hover {
 .btn-page:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Footer paginasi: dropdown "Baris per halaman" */
+.footer-kiri {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 20);
+}
+
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 14);
+  color: #6b6b6b;
+}
+
+.page-size select {
+  height: calc(var(--u) * 32);
+  padding: 0 calc(var(--u) * 10);
+  border: 1px solid #e3f1fb;
+  border-radius: calc(var(--u) * 10);
+  background: #ffffff;
+  color: #404040;
+  font-family: inherit;
+  font-size: calc(var(--u) * 14);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.page-size select:focus-visible {
+  outline: 2px solid #55b5ef;
+  outline-offset: 1px;
 }
  
 @media (max-width: 900px) {
