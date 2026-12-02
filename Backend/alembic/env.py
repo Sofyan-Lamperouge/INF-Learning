@@ -41,7 +41,11 @@ def _normalisasi_url(url: str) -> str:
 
 
 # Override URL dari settings (yang sudah dinormalisasi)
-config.set_main_option("sqlalchemy.url", _normalisasi_url(settings.DATABASE_URL))
+# Escape karakter persen untuk kompatibilitas ConfigParser Alembic.
+config.set_main_option(
+    "sqlalchemy.url",
+    _normalisasi_url(settings.DATABASE_URL).replace("%", "%%")
+)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
