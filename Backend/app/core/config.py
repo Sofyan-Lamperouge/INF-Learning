@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     # Alamat frontend; link di email berbentuk {FRONTEND_URL}/reset-password?token=...
     FRONTEND_URL: str = "http://localhost:5173"
     # Masa berlaku link reset (menit).
-    RESET_TOKEN_MENIT: int = 30
+    RESET_TOKEN_MENIT: int = 10
     # Jeda minimal antar permintaan reset untuk satu akun (detik), mencegah spam email.
     RESET_JEDA_DETIK: int = 60
     # SMTP untuk mengirim email. SMTP_HOST kosong = email tidak dikirim (development: link dicetak ke log).

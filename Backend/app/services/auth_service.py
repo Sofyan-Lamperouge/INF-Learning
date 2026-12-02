@@ -6,6 +6,7 @@ from datetime import timedelta
 from urllib.parse import quote
 
 from fastapi import BackgroundTasks, HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import tautan_file
@@ -67,9 +68,22 @@ def registrasi(db: Session, data: RegistrasiRequest) -> Pengguna:
             detail="Akun sudah aktif. Silakan login.",
         )
 
+    email_dipakai = HTTPException(
+        status_code=status.HTTP_409_CONFLICT, detail="Email sudah dipakai akun lain"
+    )
+    if data.email:
+        pemilik = crud_pengguna.get_by_email(db, data.email)
+        if pemilik is not None and pemilik.id != pengguna.id:
+            raise email_dipakai
+        pengguna.email = data.email
+
     pengguna.kata_sandi = hash_kata_sandi(data.kata_sandi)
     pengguna.status = "aktif"
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # dua permintaan bersamaan dengan email yang sama
+        db.rollback()
+        raise email_dipakai from None
     db.refresh(pengguna)
 
     return pengguna

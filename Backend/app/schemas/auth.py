@@ -27,11 +27,19 @@ class RegistrasiRequest(BaseModel):
     kata_sandi: str = Field(..., min_length=8, max_length=72)
     # Opsional. Jika dikirim, harus sama dengan kata_sandi.
     konfirmasi_kata_sandi: str | None = Field(None, min_length=8, max_length=72)
+    # Dipakai untuk lupa kata sandi. Opsional di API supaya klien lama tidak rusak;
+    # frontend sebaiknya mewajibkannya.
+    email: str | None = Field(None, max_length=255)
 
     @field_validator("nomor_induk")
     @classmethod
     def cek_nim(cls, v: str) -> str:
         return validasi_nim(v)
+
+    @field_validator("email")
+    @classmethod
+    def cek_email(cls, v: str | None) -> str | None:
+        return None if v is None or not v.strip() else validasi_email(v)
 
     @field_validator("kata_sandi", "konfirmasi_kata_sandi")
     @classmethod
