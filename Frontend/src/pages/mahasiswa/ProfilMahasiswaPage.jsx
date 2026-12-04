@@ -1,13 +1,19 @@
 // src/pages/mahasiswa/ProfilMahasiswaPage.jsx  (rute: /profil)
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import StudentLayout from '../../components/student/StudentLayout.jsx';
-import UbahFotoModal from '../../components/student/profil/UbahFotoModal.jsx';
-import ProfilToast from '../../components/student/profil/ProfilToast.jsx';
-import { BackIcon, CameraIcon } from '../../components/student/profil/ProfilIcons.jsx';
-import { validasiFoto } from '../../components/student/profil/helpers.js';
-import { useAuth } from '../../hooks/useAuth.js';
-import { getProfilMahasiswa, ubahFotoProfil } from '../../services/profilService.js';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import StudentLayout from "../../components/student/StudentLayout.jsx";
+import UbahFotoModal from "../../components/student/profil/UbahFotoModal.jsx";
+import ProfilToast from "../../components/student/profil/ProfilToast.jsx";
+import {
+  BackIcon,
+  CameraIcon,
+} from "../../components/student/profil/ProfilIcons.jsx";
+import { validasiFoto } from "../../components/student/profil/helpers.js";
+import { useAuth } from "../../hooks/useAuth.js";
+import {
+  getProfilMahasiswa,
+  ubahFotoProfil,
+} from "../../services/profilService.js";
 
 const TOAST_MS = 4500;
 
@@ -23,7 +29,7 @@ export default function ProfilMahasiswaPage() {
   const inputRef = useRef(null);
   const abortRef = useRef(null);
   const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState('');
+  const [previewUrl, setPreviewUrl] = useState("");
   const [menyimpan, setMenyimpan] = useState(false);
   const [fotoRusak, setFotoRusak] = useState(false);
 
@@ -49,7 +55,10 @@ export default function ProfilMahasiswaPage() {
   }, []);
 
   // Bersihkan URL pratinjau
-  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
+  useEffect(
+    () => () => previewUrl && URL.revokeObjectURL(previewUrl),
+    [previewUrl],
+  );
 
   function bukaPemilihFile() {
     inputRef.current?.click();
@@ -57,11 +66,11 @@ export default function ProfilMahasiswaPage() {
 
   function handlePilih(e) {
     const dipilih = e.target.files?.[0];
-    e.target.value = ''; // supaya file yang sama bisa dipilih lagi
+    e.target.value = ""; // supaya file yang sama bisa dipilih lagi
     if (!dipilih) return;
     const pesan = validasiFoto(dipilih);
     if (pesan) {
-      setToast({ jenis: 'gagal', detail: pesan, id: Date.now() });
+      setToast({ jenis: "gagal", detail: pesan, id: Date.now() });
       return;
     }
     setFile(dipilih);
@@ -72,7 +81,7 @@ export default function ProfilMahasiswaPage() {
     abortRef.current?.abort(); // membatalkan unggahan yang sedang berjalan
     setMenyimpan(false);
     setFile(null);
-    setPreviewUrl('');
+    setPreviewUrl("");
   }, []);
 
   async function handleSimpan() {
@@ -85,22 +94,22 @@ export default function ProfilMahasiswaPage() {
       perbaruiUser({ foto_url: hasil.foto_url });
       setFotoRusak(false);
       setFile(null);
-      setPreviewUrl('');
-      setToast({ jenis: 'sukses', id: Date.now() });
+      setPreviewUrl("");
+      setToast({ jenis: "sukses", id: Date.now() });
     } catch (err) {
       if (ctrl.signal.aborted) return; // dibatalkan pengguna
       setFile(null);
-      setPreviewUrl('');
-      setToast({ jenis: 'gagal', detail: err?.message, id: Date.now() });
+      setPreviewUrl("");
+      setToast({ jenis: "gagal", detail: err?.message, id: Date.now() });
     } finally {
       setMenyimpan(false);
     }
   }
 
-  const nama = user?.nama || detail?.nama || 'Mahasiswa';
+  const nama = user?.nama || detail?.nama || "Mahasiswa";
   const foto = user?.foto_url || detail?.foto_url || null;
-  const nim = detail?.nomor_induk ?? (galatMuat ? user?.nomor_induk : '') ?? '';
-  const angkatan = detail ? detail.angkatan ?? '-' : galatMuat ? '-' : '';
+  const nim = detail?.nomor_induk ?? (galatMuat ? user?.nomor_induk : "") ?? "";
+  const angkatan = detail ? (detail.angkatan ?? "-") : galatMuat ? "-" : "";
 
   return (
     <StudentLayout>
@@ -114,16 +123,27 @@ export default function ProfilMahasiswaPage() {
           <p>Informasi dan identitas akun mahasiswa</p>
         </header>
 
-        <div className={`pf-card${memuat ? ' memuat' : ''}`} aria-busy={memuat}>
+        <div className={`pf-card${memuat ? " memuat" : ""}`} aria-busy={memuat}>
           <div className="pf-foto">
             <div className="pf-avatar">
               {foto && !fotoRusak ? (
-                <img src={foto} alt={`Foto profil ${nama}`} onError={() => setFotoRusak(true)} />
+                <img
+                  src={foto}
+                  alt={`Foto profil ${nama}`}
+                  onError={() => setFotoRusak(true)}
+                />
               ) : (
-                <span aria-hidden="true">{nama.trim().charAt(0).toUpperCase()}</span>
+                <span aria-hidden="true">
+                  {nama.trim().charAt(0).toUpperCase()}
+                </span>
               )}
             </div>
-            <button type="button" className="pf-kamera" onClick={bukaPemilihFile} aria-label="Ubah foto profil">
+            <button
+              type="button"
+              className="pf-kamera"
+              onClick={bukaPemilihFile}
+              aria-label="Ubah foto profil"
+            >
               <CameraIcon />
             </button>
             <input
@@ -140,12 +160,28 @@ export default function ProfilMahasiswaPage() {
           <div className="pf-info">
             <h2>Informasi Mahasiswa</h2>
             <dl>
-              <div className="pf-baris"><dt>Nama</dt><dd>{nama}</dd></div>
-              <div className="pf-baris"><dt>NIM</dt><dd>{nim}</dd></div>
-              <div className="pf-baris"><dt>Angkatan</dt><dd>{angkatan}</dd></div>
+              <div className="pf-baris">
+                <dt>Nama</dt>
+                <dd>
+                  <span className="pf-nilai" title={nama}>
+                    {nama}
+                  </span>
+                </dd>
+              </div>
+              <div className="pf-baris">
+                <dt>NIM</dt>
+                <dd>{nim}</dd>
+              </div>
+              <div className="pf-baris">
+                <dt>Angkatan</dt>
+                <dd>{angkatan}</dd>
+              </div>
             </dl>
             {galatMuat && (
-              <p className="pf-galat" role="alert">Sebagian data belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p>
+              <p className="pf-galat" role="alert">
+                Sebagian data belum dapat dimuat. Muat ulang halaman untuk
+                mencoba lagi.
+              </p>
             )}
           </div>
         </div>

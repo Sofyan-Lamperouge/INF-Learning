@@ -9116,6 +9116,11 @@ button[aria-label^="Hapus materi"]:focus-visible {
   font-weight: 700;
   line-height: calc(var(--u) * 96);
   color: #404040;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Deskripsi: Poppins 500 20/30, 2 baris */
@@ -9231,6 +9236,10 @@ button[aria-label^="Hapus materi"]:focus-visible {
 }
 
 .sd-lanjutkan-sub {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin: calc(var(--u) * 4) 0 0;
   font-size: calc(var(--u) * 18);
   font-weight: 500;
@@ -9341,6 +9350,15 @@ button[aria-label^="Hapus materi"]:focus-visible {
   gap: calc(var(--u) * 20);
 }
 
+.sd-ellipsis {
+  display: block;        /* berlaku walau induknya bukan flex */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sd-list-item {
   display: flex;
   align-items: center;
@@ -9350,6 +9368,7 @@ button[aria-label^="Hapus materi"]:focus-visible {
   box-shadow: var(--sd-shadow);
   transition: transform 0.2s ease;
   text-decoration: none;
+  overflow: hidden;
 }
 
 .sd-list-item:hover {
@@ -9395,7 +9414,12 @@ button[aria-label^="Hapus materi"]:focus-visible {
   white-space: nowrap;
 }
 
+css
 .sd-list-sub {
+  min-width: 0;                  /* ← tambahkan */
+  overflow: hidden;              /* ← tambahkan */
+  text-overflow: ellipsis;       /* ← tambahkan: tampil "…" */
+  white-space: nowrap;           /* ← tambahkan: satu baris */
   font-size: calc(var(--u) * 14);
   font-weight: 500;
   line-height: calc(var(--u) * 20);
@@ -10794,6 +10818,20 @@ button[aria-label^="Hapus materi"]:focus-visible {
   font-size: max(14px, calc(var(--u) * 19.5));
   font-weight: 600;
   color: #404040;
+}
+
+/* Nama panjang di profil dipotong jadi "..." (satu baris) */
+.pf-baris dd .pf-nilai {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-baris dd {
+  overflow-wrap: normal;   /* tidak lagi memecah huruf di tengah */
+  min-width: 0;
 }
 .pf-galat { margin: calc(var(--u) * 12) 0 0; font-size: max(13px, calc(var(--u) * 15)); color: #dc2626; }
 

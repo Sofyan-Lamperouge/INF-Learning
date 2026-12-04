@@ -61,7 +61,7 @@ export default function MateriTerakhirCard({ items = [], loading = false }) {
 
               <span className="sd-list-info">
                 <span className="sd-list-head">
-                  <span className="sd-list-title">{materi.judul}</span>
+                  <span className="sd-list-title" title={materi.judul}>{materi.judul}</span>
                   <span
                     className="sd-badge"
                     style={{ background: warnaSemester(materi.semester) }}
@@ -70,7 +70,7 @@ export default function MateriTerakhirCard({ items = [], loading = false }) {
                   </span>
                 </span>
 
-                <span className="sd-list-sub">{materi.mata_kuliah}</span>
+                <span className="sd-list-sub sd-ellipsis" title={materi.mata_kuliah}>{materi.mata_kuliah}</span>
 
                 <span className="sd-progress-row">
                   <ProgressBar value={persen} />
