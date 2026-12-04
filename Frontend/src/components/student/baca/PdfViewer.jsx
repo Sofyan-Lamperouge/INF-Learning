@@ -8,6 +8,9 @@
 //  2. Posisi baca disimpan sebagai "jangkar" (nomor halaman + fraksi di dalam halaman).
 //     Saat lebar halaman atau tinggi area berubah (layar penuh, zoom, ubah ukuran jendela),
 //     posisi dikembalikan ke jangkar itu, sehingga pembaca tetap di halaman yang sama.
+//  3. [DIPERBAIKI] useRef/useEffect untuk zoom Ctrl+roda sebelumnya tertulis DI DALAM
+//     useEffect pemuat dokumen -> "Invalid hook call" -> halaman crash. Sekarang
+//     `waktuRoda` dideklarasikan di badan komponen dan effect zoom-nya berdiri sendiri.
 import {
   useCallback,
   useEffect,
@@ -124,31 +127,12 @@ export default function PdfViewer({ materiId, namaFile }) {
   const memulihkan = useRef(false);
   const timerPulih = useRef(null);
   const rafScroll = useRef(0);
+  // Waktu terakhir zoom lewat Ctrl + roda (untuk membatasi lompatan beruntun saat cubit)
+  const waktuRoda = useRef(0);
 
   // Muat dokumen: file diambil dulu sebagai data (fetch), lalu diberikan ke pdf.js.
   // Cara ini sama dengan tombol Unduh dan tidak bergantung pada range-request.
   useEffect(() => {
-    // Ctrl + roda/cubitan di atas dokumen = zoom viewer (tetap dalam batas), bukan zoom browser
-    const waktuRoda = useRef(0);
-    useEffect(() => {
-      const el = area.current;
-      if (!el) return undefined;
-
-      const saatRoda = (e) => {
-        if (!e.ctrlKey) return;
-        e.preventDefault();
-        const sekarang = Date.now();
-        if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
-        waktuRoda.current = sekarang;
-        ubahZoom(e.deltaY < 0 ? 1 : -1);
-      };
-
-      // passive: false wajib agar preventDefault bekerja
-      el.addEventListener("wheel", saatRoda, { passive: false });
-      return () => el.removeEventListener("wheel", saatRoda);
-    }, [doc]);
-    
-    // Muat dokumen
     let batal = false;
     const ctrl = new AbortController();
     let task;
@@ -182,6 +166,27 @@ export default function PdfViewer({ materiId, namaFile }) {
       if (task) task.destroy();
     };
   }, [materiId]);
+
+  // Ctrl + roda/cubitan di atas dokumen = zoom viewer (tetap dalam batas), bukan zoom browser.
+  // Memakai setZoom dengan fungsi (z => ...), jadi tidak bergantung pada nilai zoom lama.
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return undefined;
+
+    const saatRoda = (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const sekarang = Date.now();
+      if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
+      waktuRoda.current = sekarang;
+      const arah = e.deltaY < 0 ? 1 : -1;
+      setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)));
+    };
+
+    // passive: false wajib agar preventDefault bekerja
+    el.addEventListener("wheel", saatRoda, { passive: false });
+    return () => el.removeEventListener("wheel", saatRoda);
+  }, [doc]);
 
   // Ukur lebar area
   useEffect(() => {
