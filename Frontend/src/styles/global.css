@@ -11509,3 +11509,143 @@ form .forgot-row + .btn-primary {
     font-size: 15px;
   }
 }
+
+/* ---------- Dropdown filter (Semester / Mata Kuliah) ---------- */
+.fs {
+  position: relative;
+  width: 100%;
+}
+
+/* Tombol: ukuran dan warna sama dengan kotak filter lama */
+.fs-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 1.1rem;
+  border: 1px solid #e3eef7;
+  border-radius: 16px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #404040;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fs-trigger:hover {
+  border-color: #bfe3f9;
+}
+
+.fs-trigger:focus-visible,
+.fs-trigger.terbuka {
+  outline: none;
+  border-color: #7ec8f5;
+  box-shadow: 0 0 0 3px rgba(126, 200, 245, 0.2);
+}
+
+/* Teks terpilih: satu baris, dipotong dengan "..." */
+.fs-teks {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.fs-chevron {
+  flex: none;
+  color: #9ca3af;
+  transition: transform 0.15s ease;
+}
+
+.fs-trigger.terbuka .fs-chevron {
+  transform: rotate(180deg);
+}
+
+/* Daftar pilihan: kartu putih selebar kotak filter, bisa di-scroll */
+.fs-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #e3eef7;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(30, 111, 158, 0.16);
+}
+
+.fs-opsi {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #404040;
+  text-align: left;
+  cursor: pointer;
+  /* Nama panjang dipotong "..." */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-opsi:hover {
+  background: #eef8fd;
+}
+
+.fs-opsi.aktif {
+  background: #eef8fd;
+  color: #1e6f9e;
+  font-weight: 700;
+}
+
+/* FilterSelect di dalam kotak filter halaman Mahasiswa */
+.mahasiswa-filter {
+  position: relative;
+  padding: 0;                 /* padding dipindah ke tombol di dalamnya */
+}
+
+.mahasiswa-filter:focus-within {
+  border-color: #7ec8f5;
+  box-shadow: 0 0 0 3px rgba(126, 200, 245, 0.2);
+}
+
+.mahasiswa-filter .fs {
+  flex: 1;
+  min-width: 0;
+}
+
+.mahasiswa-filter .fs-trigger {
+  min-height: 60px;
+  padding: 0 18px;
+  border: 0;                  /* hilangkan border kotak dalam */
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+}
+
+.mahasiswa-filter .fs-opsi {
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .mahasiswa-filter .fs-trigger {
+    min-height: 48px;
+    border-radius: 14px;
+  }
+}

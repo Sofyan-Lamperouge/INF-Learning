@@ -38,6 +38,17 @@ export function getAngkatanOptions(extraYear = null, span = 10) {
   if (extra && !years.includes(extra)) years.push(extra);
   return years.sort((a, b) => b - a);
 }
+// Angkatan untuk filter: mulai dari tahun awal tetap (2023) sampai tahun berjalan.
+// Tahun baru otomatis muncul sendiri (2027, 2028, ...) tanpa mengubah kode.
+export const ANGKATAN_AWAL = 2023;
+
+export function getAngkatanFilterOptions(awal = ANGKATAN_AWAL) {
+  const sekarang = new Date().getFullYear();
+  const akhir = Math.max(sekarang, awal); // jaga-jaga bila jam perangkat mundur
+  return Array.from({ length: akhir - awal + 1 }, (_, i) => awal + i);
+}
+
+
 
 export const POLA_NIM = /^2\d88\d{6}$/;
 

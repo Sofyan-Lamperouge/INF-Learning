@@ -21,7 +21,7 @@ import {
   updateMahasiswa,
 } from "../../services/mahasiswaService.js";
 import {
-  getAngkatanOptions,
+  getAngkatanFilterOptions,
   getAngkatanTone,
   getStatusKey,
   getStatusLabel,
@@ -29,11 +29,16 @@ import {
   STATUS_FILTER_OPTIONS,
   toFormValues,
 } from "../../utils/mahasiswaStatus.js";
+import FilterSelect from "../../components/common/FilterSelect.jsx";
 
 // src/pages/dashboard/MahasiswaPage.jsx dan MateriPage.jsx
 import PageSizeSelect from "../../components/common/PageSizeSelect.jsx";
 const PAGE_SIZE_OPTIONS = [10, 50, 100];
-const ANGKATAN_OPTIONS = getAngkatanOptions(null, 16);
+// Opsi dikonversi ke bentuk { value, label } yang dipakai FilterSelect
+const ANGKATAN_OPTIONS = getAngkatanFilterOptions().map((y) => ({
+  value: String(y),
+  label: String(y),
+}));
 
 // Sesuai Figma: ikon hapus abu-abu (nonaktif/tidak bisa diklik) pada mahasiswa Aktif,
 // dan merah pada mahasiswa Non-aktif. Ubah ke false jika semua mahasiswa boleh dihapus.
@@ -428,41 +433,23 @@ export default function MahasiswaPage() {
 
         <div className="mahasiswa-content">
           <div className="mahasiswa-filters">
-            <label className="mahasiswa-filter">
-              <span className="visually-hidden">Filter angkatan</span>
-              <select
-                className="mahasiswa-select"
+            <div className="mahasiswa-filter">
+              <FilterSelect
+                placeholder="Semua Angkatan"
                 value={angkatan}
-                onChange={(event) =>
-                  changeFilter(setAngkatan, event.target.value)
-                }
-              >
-                <option value="">Semua Angkatan</option>
-                {ANGKATAN_OPTIONS.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={ANGKATAN_OPTIONS}
+                onChange={(v) => changeFilter(setAngkatan, v)}
+              />
+            </div>
 
-            <label className="mahasiswa-filter">
-              <span className="visually-hidden">Filter status</span>
-              <select
-                className="mahasiswa-select"
+            <div className="mahasiswa-filter">
+              <FilterSelect
+                placeholder="Semua Status"
                 value={status}
-                onChange={(event) =>
-                  changeFilter(setStatus, event.target.value)
-                }
-              >
-                <option value="">Semua Status</option>
-                {STATUS_FILTER_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={STATUS_FILTER_OPTIONS}
+                onChange={(v) => changeFilter(setStatus, v)}
+              />
+            </div>
 
             <label className="mahasiswa-search">
               <span className="mahasiswa-search-icon">

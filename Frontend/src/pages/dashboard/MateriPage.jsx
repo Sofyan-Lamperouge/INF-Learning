@@ -7,10 +7,16 @@ import EditMateriModal from "../../components/dashboard/EditMateriModal.jsx";
 import DeleteMateriModal from "../../components/dashboard/DeleteMateriModal.jsx";
 import { getMateriList, deleteMateri } from "../../services/materiService.js";
 import { NETWORK_CODE } from "../../services/api.js";
+import FilterSelect from "../../components/common/FilterSelect.jsx";
 
 // src/pages/dashboard/MahasiswaPage.jsx dan MateriPage.jsx
 import PageSizeSelect from "../../components/common/PageSizeSelect.jsx";
 const PAGE_SIZE_OPTIONS = [10, 50, 100];
+
+const SEMESTER_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
+  value: String(n),
+  label: `Semester ${n}`,
+}));
 
 // Backend menyimpan nama file asli di materi.nama_file dan menjamin unik:
 // file bernama sama diberi akhiran, mis. PBO.pdf -> PBO(1).pdf -> PBO(2).pdf.
@@ -236,63 +242,29 @@ export default function MateriPage() {
         {/* === 2. FILTER & PENCARIAN === */}
         <div className="materi-filter-bar">
           <div className="filter-item">
-            <select
+            <FilterSelect
+              placeholder="Semester"
+              semuaLabel="Semua semester"
               value={semester}
-              onChange={(e) => {
-                setSemester(e.target.value);
+              options={SEMESTER_OPTIONS}
+              onChange={(v) => {
+                setSemester(v);
                 setPage(1);
               }}
-            >
-              <option value="">Semester</option>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <option key={n} value={n}>
-                  Semester {n}
-                </option>
-              ))}
-            </select>
-            <svg
-              className="icon-dropdown"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
+            />
           </div>
 
           <div className="filter-item">
-            <select
+            <FilterSelect
+              placeholder="Mata Kuliah"
+              semuaLabel="Semua mata kuliah"
               value={mataKuliah}
-              onChange={(e) => {
-                setMataKuliah(e.target.value);
+              options={matkulOptions.map((mk) => ({ value: mk, label: mk }))}
+              onChange={(v) => {
+                setMataKuliah(v);
                 setPage(1);
               }}
-            >
-              <option value="">Mata Kuliah</option>
-              {matkulOptions.map((mk) => (
-                <option key={mk} value={mk}>
-                  {mk}
-                </option>
-              ))}
-            </select>
-            <svg
-              className="icon-dropdown"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
+            />
           </div>
 
           <div className="filter-item">
