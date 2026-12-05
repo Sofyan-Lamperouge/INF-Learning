@@ -11786,3 +11786,41 @@ form .forgot-row + .btn-primary {
     padding: 0 12px;
   }
 }
+
+/* Alert di bawah kolom (halaman Upload Materi admin) */
+.upload-field-error {
+  margin: 6px 0 0 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+/* Kolom yang error: garis merah */
+.upload-input.is-error,
+.filter-item.is-error,
+.filter-item.is-error select,
+.file-input-display.is-error {
+  border-color: #dc2626 !important;
+}
+.upload-input.is-error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+/* Tombol muat ulang di samping kolom file */
+.btn-muat-ulang {
+  flex: none;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: #eef1f4;
+  color: #6b7280;
+  cursor: pointer;
+}
+.btn-muat-ulang:hover { background: #e2e8f0; }
+.btn-muat-ulang:disabled { cursor: progress; opacity: 0.7; }
+.btn-muat-ulang.memuat svg { animation: sm-putar 0.8s linear infinite; }

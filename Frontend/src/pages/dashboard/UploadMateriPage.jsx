@@ -12,6 +12,36 @@ import {
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ["pdf", "docx", "pptx"];
 
+// Semua teks alert dikumpulkan di sini supaya mudah diubah.
+const PESAN = {
+  semester: "Pilih semester terlebih dahulu.",
+  mataKuliah: "Nama mata kuliah wajib diisi.",
+  mataKuliahPendek: "Nama mata kuliah minimal 2 karakter.",
+  judul: "Nama materi wajib diisi.",
+  judulPendek: "Nama materi minimal 3 karakter.",
+  file: "Pilih file materi terlebih dahulu.",
+  format: "Format file tidak didukung. Gunakan PDF, DOCX, atau PPTX.",
+  ukuran: "Ukuran file melebihi 10 MB. Pilih file yang lebih kecil.",
+  gagal: "File gagal diunggah. Silahkan coba lagi.",
+};
+
+// Memeriksa isian form. Hasil: objek { namaKolom: "pesan" }, kosong bila semua benar.
+// (Pengganti tooltip bawaan browser, supaya pesan tampil merah di bawah kolom.)
+function validasiForm(form, file) {
+  const e = {};
+  if (!form.semester) e.semester = PESAN.semester;
+
+  if (!form.mataKuliah.trim()) e.mataKuliah = PESAN.mataKuliah;
+  else if (form.mataKuliah.trim().length < 2)
+    e.mataKuliah = PESAN.mataKuliahPendek;
+
+  if (!form.judul.trim()) e.judul = PESAN.judul;
+  else if (form.judul.trim().length < 3) e.judul = PESAN.judulPendek;
+
+  if (!file) e.file = PESAN.file;
+  return e;
+}
+
 // Halaman upload materi. Terdiri dari dua langkah: (1) mengisi informasi materi, dan (2) memilih file materi. Setelah itu diarahkan ke halaman konfirmasi.
 export default function UploadMateriPage() {
   const navigate = useNavigate();
@@ -22,87 +52,100 @@ export default function UploadMateriPage() {
       state?.form ?? { semester: "", mataKuliah: "", judul: "", deskripsi: "" },
   );
   const [file, setFile] = useState(() => state?.file ?? null);
-  const [error, setError] = useState("");
+  // Pesan error per kolom: { semester, mataKuliah, judul, file }
+  const [errors, setErrors] = useState({});
+  // true -> tombol muat ulang (panah melingkar) tampil di samping kolom file
+  const [fileGagal, setFileGagal] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const fileInputRef = useRef(null);
 
   // Fungsi untuk memperbarui nilai form saat input berubah
   const updateForm = (event) => {
-    setForm((current) => ({
-      ...current,
-      [event.target.name]: event.target.value,
-    }));
-    setError("");
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    // Error kolom ini hilang begitu pengguna mulai memperbaikinya.
+    setErrors((current) => ({ ...current, [name]: undefined }));
+  };
+
+  // Tolak file: kosongkan pilihan dan tampilkan pesan di bawah kolom file.
+  const tolakFile = (pesan) => {
+    setFile(null);
+    setFileGagal(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setErrors((current) => ({ ...current, file: pesan }));
   };
 
   // Fungsi untuk menangani perubahan file saat pengguna memilih file baru
   const handleFileChange = (event) => {
     const selected = event.target.files?.[0] ?? null;
-    setError("");
     if (!selected) {
       setFile(null);
       return;
     }
+
+    // Nama berekstensi ganda (mis. materi.jpg.pdf) selalu ditolak
+    if (namaFileGanda(selected.name)) return tolakFile(PESAN_NAMA_GANDA);
+
     const extension = selected.name.split(".").pop()?.toLowerCase();
-    if (!ALLOWED_EXTENSIONS.includes(extension)) {
-      if (namaFileGanda(selected.name)) {
-        setFile(null);
-        event.target.value = "";
-        setError(PESAN_NAMA_GANDA);
-        return;
-      }
-      setFile(null);
-      event.target.value = "";
-      setError("Format file harus PDF, DOCX, atau PPTX.");
-      return;
-    }
-    if (selected.size > MAX_FILE_SIZE) {
-      setFile(null);
-      event.target.value = "";
-      setError("Ukuran file maksimal 10 MB.");
-      return;
-    }
+    if (!ALLOWED_EXTENSIONS.includes(extension)) return tolakFile(PESAN.format);
+    if (selected.size > MAX_FILE_SIZE) return tolakFile(PESAN.ukuran);
+
     setFile(selected);
+    setFileGagal(false);
+    setErrors((current) => ({ ...current, file: undefined }));
+  };
+
+  // Periksa isi asli file (bukan hanya ekstensi namanya). true = lolos.
+  // Ini pemeriksaan cepat di browser; backend tetap memeriksa lagi saat Simpan.
+  const periksaIsi = async () => {
+    setIsChecking(true);
+    try {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      const sesuai = await isiFileSesuai(file, extension);
+      if (!sesuai) {
+        tolakFile(PESAN_FILE_PALSU);
+        return false;
+      }
+      return true;
+    } catch {
+      // File tidak terbaca (mis. dihapus/dipindah setelah dipilih):
+      // file TETAP dipilih, tombol muat ulang muncul.
+      setErrors((current) => ({ ...current, file: PESAN.gagal }));
+      setFileGagal(true);
+      return false;
+    } finally {
+      setIsChecking(false);
+    }
   };
 
   // Fungsi untuk menangani klik tombol "Lanjutkan" dan memeriksa file sebelum melanjutkan ke halaman konfirmasi
   const handleContinue = async (event) => {
     event.preventDefault();
     if (isChecking) return;
-    if (!file) {
-      setError("Pilih file materi terlebih dahulu.");
-      return;
-    }
 
-    // Periksa isi asli file (bukan hanya ekstensi namanya).
-    // Ini pemeriksaan cepat di browser; backend tetap memeriksa lagi saat Simpan.
-    setIsChecking(true);
-    try {
-      const extension = file.name.split(".").pop()?.toLowerCase();
-      const sesuai = await isiFileSesuai(file, extension);
-      if (!sesuai) {
-        setFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
-        setError(PESAN_FILE_PALSU);
-        return;
-      }
-    } catch {
-      // File tidak terbaca (mis. dihapus/dipindah setelah dipilih)
-      setFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      setError("File tidak dapat dibaca. Silakan pilih file lagi.");
-      return;
-    } finally {
-      setIsChecking(false);
-    }
+    const hasil = validasiForm(form, file);
+    setErrors(hasil);
+    if (Object.keys(hasil).length > 0) return;
 
+    if (!(await periksaIsi())) return;
     navigate("/dashboard/materi/konfirmasi", { state: { form, file } });
+  };
+
+  // Tombol muat ulang: periksa ulang file yang sama tanpa memilih ulang.
+  const cobaLagi = async () => {
+    setErrors((current) => ({ ...current, file: undefined }));
+    setFileGagal(false);
+    await periksaIsi();
   };
 
   return (
     <DashboardLayout>
       <div style={{ width: "100%" }}>
-        <form onSubmit={handleContinue} className="upload-main-card">
+        <form
+          onSubmit={handleContinue}
+          className="upload-main-card"
+          noValidate
+        >
           <div className="upload-header-inner">
             <div className="materi-header-left">
               <div className="materi-icon-bg" aria-hidden="true">
@@ -169,13 +212,15 @@ export default function UploadMateriPage() {
                     <label htmlFor="semester">
                       Semester <span className="required">*</span>
                     </label>
-                    <div className="filter-item">
+                    <div
+                      className={`filter-item${errors.semester ? " is-error" : ""}`}
+                    >
                       <select
                         id="semester"
                         name="semester"
                         value={form.semester}
                         onChange={updateForm}
-                        required
+                        aria-invalid={Boolean(errors.semester)}
                       >
                         <option value="">Pilih semester</option>
                         {Array.from({ length: 8 }, (_, index) => index + 1).map(
@@ -187,6 +232,11 @@ export default function UploadMateriPage() {
                         )}
                       </select>
                     </div>
+                    {errors.semester && (
+                      <p className="upload-field-error" role="alert">
+                        {errors.semester}
+                      </p>
+                    )}
                   </div>
                   <div className="form-group">
                     <label htmlFor="mataKuliah">
@@ -198,11 +248,15 @@ export default function UploadMateriPage() {
                       value={form.mataKuliah}
                       onChange={updateForm}
                       placeholder="Contoh: Struktur Data"
-                      required
-                      minLength={2}
                       maxLength={100}
-                      className="input-text upload-input"
+                      aria-invalid={Boolean(errors.mataKuliah)}
+                      className={`input-text upload-input${errors.mataKuliah ? " is-error" : ""}`}
                     />
+                    {errors.mataKuliah && (
+                      <p className="upload-field-error" role="alert">
+                        {errors.mataKuliah}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="form-group" style={{ marginTop: "1.5rem" }}>
@@ -215,11 +269,15 @@ export default function UploadMateriPage() {
                     value={form.judul}
                     onChange={updateForm}
                     placeholder="Contoh: Pengantar Manajemen Proyek"
-                    required
-                    minLength={3}
                     maxLength={200}
-                    className="input-text upload-input"
+                    aria-invalid={Boolean(errors.judul)}
+                    className={`input-text upload-input${errors.judul ? " is-error" : ""}`}
                   />
+                  {errors.judul && (
+                    <p className="upload-field-error" role="alert">
+                      {errors.judul}
+                    </p>
+                  )}
                 </div>
                 {/*
                 <div className="form-group" style={{ marginTop: "1.5rem" }}>
@@ -259,28 +317,58 @@ export default function UploadMateriPage() {
                       onChange={handleFileChange}
                       style={{ display: "none" }}
                     />
-                    <div className="file-input-display" aria-live="polite">
+                    <div
+                      className={`file-input-display${errors.file ? " is-error" : ""}`}
+                      aria-live="polite"
+                    >
                       {file ? (
                         <span className="file-name">{file.name}</span>
                       ) : (
                         <span>Belum ada file yang dipilih...</span>
                       )}
                     </div>
+
+                    {fileGagal && (
+                      <button
+                        type="button"
+                        className={`btn-muat-ulang${isChecking ? " memuat" : ""}`}
+                        onClick={cobaLagi}
+                        disabled={isChecking}
+                        aria-label="Periksa file lagi"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="22"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    )}
+
                     <label htmlFor="file-upload" className="btn-pilih-file">
-                      Pilih file
+                      Pilih File
                     </label>
                   </div>
+                  {errors.file && (
+                    <p className="upload-field-error" role="alert">
+                      {errors.file}
+                    </p>
+                  )}
                   <p className="file-hint">
                     Format: PDF, DOCX, PPTX | Maks. 10 MB
                   </p>
                 </div>
               </div>
             </section>
-            {error && (
-              <p role="alert" className="confirm-alert confirm-alert-error">
-                {error}
-              </p>
-            )}
           </div>
 
           <div className="upload-actions">
