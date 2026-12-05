@@ -1,14 +1,16 @@
 // src/components/student/dashboard/MateriTerakhirCard.jsx
 // Kartu "Materi Terakhir Dibaca". `items` = materi yang sudah dibuka/diselesaikan
 // (maks. 3 ditampilkan). Kosong -> maskot tidur + "Belum ada materi yang dibaca".
+//
+// Progres memakai materi.persen_belajar (0-100, boleh desimal) dari backend.
+// Item membuka halaman baca (/materi/:id) agar progres ikut tercatat.
 
 import { Link } from 'react-router-dom';
 import EmptyState from './Emptystate.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import SectionCard from './SectionCard.jsx';
 import { ASET } from './Assets.js';
-import { persenBelajar, warnaSemester } from './helpers.js';
-import { catatProgres } from '../../../services/dashboardMahasiswaService.js';
+import { persenBelajar, formatPersen, warnaSemester } from './helpers.js';
 import { BookIcon, DocumentIcon } from '../StudentIcons.jsx';
 
 const JUMLAH_TAMPIL = 3;
@@ -44,16 +46,13 @@ export default function MateriTerakhirCard({ items = [], loading = false }) {
     isi = (
       <div className="sd-list">
         {items.slice(0, JUMLAH_TAMPIL).map((materi) => {
-          const persen = persenBelajar(materi.status_belajar);
+          const persen = persenBelajar(materi);
 
           return (
-            <a
+            <Link
               key={materi.id}
               className="sd-inner sd-list-item"
-              href={materi.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => catatProgres(materi.id, 'dilihat').catch(() => {})}
+              to={`/materi/${materi.id}`}
             >
               <span className="sd-thumb sd-thumb--sm">
                 <DocumentIcon />
@@ -74,10 +73,10 @@ export default function MateriTerakhirCard({ items = [], loading = false }) {
 
                 <span className="sd-progress-row">
                   <ProgressBar value={persen} />
-                  <span className="sd-progress-label">{persen}%</span>
+                  <span className="sd-progress-label">{formatPersen(persen)}%</span>
                 </span>
               </span>
-            </a>
+            </Link>
           );
         })}
       </div>

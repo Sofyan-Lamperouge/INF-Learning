@@ -27,8 +27,18 @@ import {
   getKategoriMataKuliah,
   getMateriMataKuliah,
 } from "../../services/materiMahasiswaService.js";
+import DownloadToast from "../../components/student/baca/DownloadToast.jsx";
+import useUnduhDaftar from "../../components/student/materi/useUnduhDaftar.js";
 
 export default function MateriMahasiswaPage() {
+  const {
+    status: statusUnduh,
+    info: infoUnduh,
+    aktifId,
+    unduh,
+    tutup: tutupToast,
+    pesanGagal,
+  } = useUnduhDaftar();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const semesterRaw = params.get("semester"); // null jika parameter tidak ada
@@ -219,6 +229,8 @@ export default function MateriMahasiswaPage() {
               items={materiList}
               loading={loadingMateri}
               onLihat={handleLihat}
+              onUnduh={unduh}
+              aktifId={aktifId}
             />
           )
         ) : (
@@ -230,6 +242,12 @@ export default function MateriMahasiswaPage() {
           />
         )}
       </section>
+      <DownloadToast
+        status={statusUnduh}
+        info={infoUnduh}
+        pesan={pesanGagal}
+        onTutup={tutupToast}
+      />
     </StudentLayout>
   );
 }

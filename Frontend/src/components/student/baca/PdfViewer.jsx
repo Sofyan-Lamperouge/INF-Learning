@@ -20,7 +20,10 @@ import {
 } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.js?url";
-import { unduhBlob } from "../../../services/bacaMateriService.js";
+import {
+  unduhBlob,
+  catatProgresBaca,
+} from "../../../services/bacaMateriService.js";
 import {
   ScrollDownIcon,
   MinusIcon,
@@ -180,7 +183,9 @@ export default function PdfViewer({ materiId, namaFile }) {
       if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
       waktuRoda.current = sekarang;
       const arah = e.deltaY < 0 ? 1 : -1;
-      setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)));
+      setZoom((z) =>
+        Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)),
+      );
     };
 
     // passive: false wajib agar preventDefault bekerja
@@ -203,6 +208,38 @@ export default function PdfViewer({ materiId, namaFile }) {
     document.addEventListener("fullscreenchange", f);
     return () => document.removeEventListener("fullscreenchange", f);
   }, []);
+
+  // Lapor progres membaca: persen = halaman / total. Hanya dikirim saat naik, dengan jeda 1,5 dtk,
+  // dan sisa yang tertunda dikirim saat halaman ditutup.
+  const lapor = useRef({ tertinggi: 0, tertunda: null, timer: null });
+
+  const kirimTertunda = useCallback(() => {
+    const l = lapor.current;
+    clearTimeout(l.timer);
+    if (l.tertunda == null) return;
+    const nilai = l.tertunda;
+    l.tertunda = null;
+    catatProgresBaca(materiId, nilai).catch(() => {});
+  }, [materiId]);
+
+  useEffect(() => {
+    if (!total) return;
+    const persen = Math.round((halaman / total) * 1000) / 10;
+    const l = lapor.current;
+    if (persen <= l.tertinggi) return;
+    l.tertinggi = persen;
+    l.tertunda = persen;
+    clearTimeout(l.timer);
+    l.timer = setTimeout(kirimTertunda, 1500);
+  }, [halaman, total, kirimTertunda]);
+
+  useEffect(
+    () => () => {
+      kirimTertunda();
+      lapor.current = { tertinggi: 0, tertunda: null, timer: null };
+    },
+    [kirimTertunda],
+  );
 
   const lebarFit =
     lebarArea >= 720 ? lebarArea * 0.67 : Math.max(lebarArea - 56, 120);

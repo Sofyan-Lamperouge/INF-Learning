@@ -11687,3 +11687,102 @@ form .forgot-row + .btn-primary {
     border-radius: 14px;
   }
 }
+
+/* ============================================================
+   TOP BAR MAHASISWA: menu garis tiga (<= 1000px / zoom besar)
+   ============================================================ */
+.sd-burger {
+  display: none; /* tersembunyi di layar lebar */
+}
+
+@media (max-width: 1000px) {
+  .sd-topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sd-logo {
+    margin-right: auto; /* logo di kiri, kartu pengguna + garis tiga di kanan */
+  }
+
+  .sd-user {
+    order: 2;
+    min-width: 0;
+  }
+
+  .sd-burger {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: #ffffff;
+    border: 1px solid #e9f0f5;
+    border-radius: 16px;
+    color: #1e6f9e;
+    cursor: pointer;
+  }
+
+  .sd-burger:hover {
+    background: #f3faff;
+  }
+
+  /* Menu jadi dropdown di bawah top bar */
+  .sd-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    order: unset;
+    width: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(30, 111, 158, 0.15);
+  }
+
+  .sd-nav.is-open {
+    display: flex;
+  }
+
+  .sd-nav a {
+    height: 48px;
+    padding: 0 16px;
+    font-size: 16px;
+    line-height: 24px;
+    border-radius: 12px;
+  }
+
+  .sd-nav a::after {
+    display: none; /* garis bawah diganti latar pada item aktif */
+  }
+
+  .sd-nav a:hover {
+    background: #f3faff;
+  }
+
+  .sd-nav a.active {
+    background: #eaf6ff;
+    color: #1e6f9e;
+  }
+}
+
+/* HP kecil: sisakan avatar + panah supaya logo, kartu, dan garis tiga muat satu baris */
+@media (max-width: 480px) {
+  .sd-user-info {
+    display: none;
+  }
+
+  .sd-user-button {
+    padding: 0 12px;
+  }
+}
