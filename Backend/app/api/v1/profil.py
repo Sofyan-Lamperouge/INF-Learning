@@ -1,3 +1,4 @@
+
 """Endpoint profil pengguna: foto profil dan ubah kata sandi (mahasiswa only).
 
   PUT    /profil/foto         unggah / ganti foto (multipart, field `file`)
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.dependencies import get_sesi_aktif, require_role
+from app.core.features import Feature, require_feature
 from app.db.session import get_db
 from app.models.pengguna import Pengguna, SesiLogin
 from app.schemas.auth import PesanResponse
@@ -36,7 +38,9 @@ def ganti_foto(
     db: Session = Depends(get_db),
     mhs: Pengguna = Depends(require_role("mahasiswa")),
 ):
-    return FotoProfilResponse(foto_url=profil_service.ganti_foto(db, mhs, file))
+    return FotoProfilResponse(
+        foto_url=profil_service.ganti_foto(db, mhs, file)
+    )
 
 
 @router.delete(
@@ -57,6 +61,9 @@ def hapus_foto(
     "/kata-sandi",
     response_model=PesanResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[
+        Depends(require_feature(Feature.UBAH_PASSWORD)),
+    ],
     summary="Ubah kata sandi (mahasiswa only)",
     description=(
         "Wajib mengirim kata sandi lama, kata sandi baru, dan konfirmasi kata sandi baru. "

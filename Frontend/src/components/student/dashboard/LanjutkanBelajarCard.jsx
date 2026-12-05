@@ -1,25 +1,45 @@
+
 // src/components/student/dashboard/LanjutkanBelajarCard.jsx
-// Kartu "Lanjutkan Belajar". Data: dashboard.lanjutkan_belajar (atau null).
-//   - memuat  -> kotak shimmer
-//   - kosong  -> maskot + "Belum ada materi yang dipelajari" + tombol Mulai Belajar
-//   - ada     -> thumbnail, judul, mata kuliah, progres, tombol Lanjutkan
-//
-// Progres memakai materi.persen_belajar (0-100, boleh desimal) dari backend.
-// Tombol Lanjutkan membuka halaman baca (/materi/:id) agar progres ikut tercatat.
 
 import { Link } from 'react-router-dom';
 import EmptyState from './Emptystate.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import SectionCard from './SectionCard.jsx';
+import ComingSoon from '../../common/ComingSoon.jsx';
+import { FEATURES } from '../../../config/features.js';
 import { ASET } from './Assets.js';
 import { persenBelajar, formatPersen } from './helpers.js';
-import { ArrowRightIcon, DocumentIcon, PlayIcon } from '../StudentIcons.jsx';
+import {
+  ArrowRightIcon,
+  DocumentIcon,
+  PlayIcon,
+} from '../StudentIcons.jsx';
 
-export default function LanjutkanBelajarCard({ materi = null, loading = false }) {
+export default function LanjutkanBelajarCard({
+  materi = null,
+  loading = false,
+}) {
+  const fiturAktif =
+    FEATURES.PENCATATAN_PROGRES &&
+    FEATURES.PROGRESS_BAR;
+
   let isi;
 
-  if (loading) {
-    isi = <div className="sd-inner sd-lanjutkan sd-loading" aria-hidden="true" />;
+  if (!fiturAktif) {
+    isi = (
+      <ComingSoon
+        judul="Lanjutkan Belajar"
+        pesan="Fitur pemantauan dan kelanjutan progres belajar sedang dalam tahap pengembangan."
+        compact
+      />
+    );
+  } else if (loading) {
+    isi = (
+      <div
+        className="sd-inner sd-lanjutkan sd-loading"
+        aria-hidden="true"
+      />
+    );
   } else if (!materi) {
     isi = (
       <div className="sd-inner sd-empty-box sd-empty-box--lanjutkan">
@@ -48,15 +68,26 @@ export default function LanjutkanBelajarCard({ materi = null, loading = false })
         </div>
 
         <div className="sd-lanjutkan-info">
-          <h3 className="sd-lanjutkan-title">{materi.judul}</h3>
-          <p className="sd-lanjutkan-sub">{materi.mata_kuliah}</p>
+          <h3 className="sd-lanjutkan-title">
+            {materi.judul}
+          </h3>
+
+          <p className="sd-lanjutkan-sub">
+            {materi.mata_kuliah}
+          </p>
 
           <div className="sd-progress-row sd-progress-row--lg">
             <ProgressBar value={persen} />
-            <span className="sd-progress-label">{formatPersen(persen)}%</span>
+
+            <span className="sd-progress-label">
+              {formatPersen(persen)}%
+            </span>
           </div>
 
-          <Link className="sd-btn-lanjutkan" to={`/materi/${materi.id}`}>
+          <Link
+            className="sd-btn-lanjutkan"
+            to={`/materi/${materi.id}`}
+          >
             Lanjutkan
             <ArrowRightIcon />
           </Link>
@@ -70,7 +101,7 @@ export default function LanjutkanBelajarCard({ materi = null, loading = false })
       className="sd-card--lanjutkan"
       icon={<PlayIcon />}
       title="Lanjutkan Belajar"
-      busy={loading}
+      busy={fiturAktif && loading}
     >
       {isi}
     </SectionCard>

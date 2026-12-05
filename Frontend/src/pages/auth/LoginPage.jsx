@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -8,21 +9,25 @@ import InputField from "../../components/common/InputField.jsx";
 import PasswordField from "../../components/common/PasswordField.jsx";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
 import SuccessMessage from "../../components/common/SuccessMessage.jsx";
+import ComingSoon from "../../components/common/ComingSoon.jsx";
 import LoginSkeleton from "../../components/skeletons/LoginSkeleton.jsx";
 import ForgotPasswordModal from "../../components/auth/ForgotPasswordModal.jsx";
 import ResetPasswordModal from "../../components/auth/ResetPasswordModal.jsx";
 import { validateNimLogin } from "../../utils/validators.js";
+import { FEATURES } from "../../config/features.js";
 
-// mode="reset" dipakai route /reset-password: halaman login tetap tampil
-// sebagai latar, lalu pop up "Buat Password Baru" langsung terbuka.
 export default function LoginPage({ mode = "login" }) {
   const navigate = useNavigate();
   const { loginSuccess } = useAuth();
   const [searchParams] = useSearchParams();
   const resetToken = searchParams.get("token") || "";
 
-  // Pop up yang sedang terbuka: null | "forgot" | "reset"
-  const [modal, setModal] = useState(mode === "reset" ? "reset" : null);
+  // Pop up: null | "forgot" | "reset" | "coming-soon"
+  const [modal, setModal] = useState(
+    mode === "reset" && FEATURES.RESET_PASSWORD
+      ? "reset"
+      : null
+  );
 
   const [form, setForm] = useState({ nim: "", password: "" });
   const [errors, setErrors] = useState({ nim: "", password: "" });
@@ -35,6 +40,31 @@ export default function LoginPage({ mode = "login" }) {
     const timer = setTimeout(() => setBooting(false), 800);
     return () => clearTimeout(timer);
   }, []);
+
+  // Lindungi akses langsung melalui route reset password.
+  useEffect(() => {
+    if (mode === "reset" && !FEATURES.RESET_PASSWORD) {
+      setModal("coming-soon");
+      navigate("/login", { replace: true });
+    }
+  }, [mode, navigate]);
+
+  // Tutup Coming Soon menggunakan tombol Escape.
+  useEffect(() => {
+    if (modal !== "coming-soon") return;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setModal(null);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [modal]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -73,7 +103,7 @@ export default function LoginPage({ mode = "login" }) {
         <>
           <strong>Login Berhasil!</strong> Selamat datang kembali. Kamu akan{" "}
           diarahkan ke halaman utama.
-        </>,
+        </>
       );
 
       loginSuccess(result.token, result.role, result.user);
@@ -92,14 +122,15 @@ export default function LoginPage({ mode = "login" }) {
       const status =
         error?.status ?? error?.statusCode ?? error?.response?.status;
 
-      // NIM tidak ada di data admin
       if (status === 404) {
-        setErrors((current) => ({ ...current, nim: "NIM Tidak Terdaftar!" }));
+        setErrors((current) => ({
+          ...current,
+          nim: "NIM Tidak Terdaftar!",
+        }));
         setServerError("");
         return;
       }
 
-      // NIM sudah diinput admin, tapi pemiliknya belum registrasi
       if (status === 409) {
         setErrors((current) => ({
           ...current,
@@ -113,7 +144,7 @@ export default function LoginPage({ mode = "login" }) {
         status === 401 ||
         status === 403 ||
         /password salah|password tidak cocok|password incorrect|invalid credentials|string should have at least 8 characters/i.test(
-          message,
+          message
         );
 
       if (passwordDitolak) {
@@ -126,7 +157,7 @@ export default function LoginPage({ mode = "login" }) {
         setServerError(
           error instanceof ApiError
             ? message || "Terjadi kesalahan saat login."
-            : "Gagal terhubung ke server, periksa koneksi Anda.",
+            : "Gagal terhubung ke server, periksa koneksi Anda."
         );
       }
     } finally {
@@ -134,12 +165,22 @@ export default function LoginPage({ mode = "login" }) {
     }
   }
 
+  function bukaLupaPassword() {
+    if (!FEATURES.LUPA_PASSWORD || !FEATURES.RESET_PASSWORD) {
+      setModal("coming-soon");
+      return;
+    }
+
+    setModal("forgot");
+  }
+
   function tutupModal() {
     const dariLinkReset = modal === "reset";
     setModal(null);
 
-    // Keluar dari /reset-password supaya token tidak tertinggal di URL.
-    if (dariLinkReset) navigate("/login", { replace: true });
+    if (dariLinkReset) {
+      navigate("/login", { replace: true });
+    }
   }
 
   if (booting) return <LoginSkeleton />;
@@ -200,7 +241,7 @@ export default function LoginPage({ mode = "login" }) {
                   <button
                     type="button"
                     className="forgot-link"
-                    onClick={() => setModal("forgot")}
+                    onClick={bukaLupaPassword}
                   >
                     Lupa Password?
                   </button>
@@ -223,9 +264,70 @@ export default function LoginPage({ mode = "login" }) {
         </section>
       </div>
 
-      {modal === "forgot" && <ForgotPasswordModal onClose={tutupModal} />}
-      {modal === "reset" && (
-        <ResetPasswordModal token={resetToken} onClose={tutupModal} />
+      {/* Modal lupa password asli */}
+      {modal === "forgot" &&
+        FEATURES.LUPA_PASSWORD &&
+        FEATURES.RESET_PASSWORD && (
+          <ForgotPasswordModal onClose={tutupModal} />
+        )}
+
+      {/* Modal reset password asli */}
+      {modal === "reset" && FEATURES.RESET_PASSWORD && (
+        <ResetPasswordModal
+          token={resetToken}
+          onClose={tutupModal}
+        />
+      )}
+
+      {/* Coming Soon untuk fitur pemulihan password */}
+      {modal === "coming-soon" && (
+        <div
+          onClick={tutupModal}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(15, 23, 42, 0.55)",
+            backdropFilter: "blur(3px)",
+            padding: "20px",
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Lupa Password - Coming Soon"
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              padding: "20px",
+              background: "#ffffff",
+              borderRadius: "16px",
+              boxShadow: "0 20px 60px rgba(0, 0, 0, 0.15)",
+            }}
+          >
+            <ComingSoon
+              judul="Lupa Password"
+              pesan="Fitur pemulihan kata sandi sedang dalam tahap pengembangan dan akan segera tersedia."
+            />
+
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={tutupModal}
+              autoFocus
+              style={{
+                width: "100%",
+                marginTop: "16px",
+              }}
+            >
+              Kembali
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );

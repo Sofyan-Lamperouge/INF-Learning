@@ -1,7 +1,9 @@
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import require_role
+from app.core.features import Feature, require_feature
 from app.db.session import get_db
 from app.models.pengguna import Pengguna
 from app.schemas.dashboard_mahasiswa import (
@@ -29,6 +31,9 @@ def dashboard_mahasiswa(
 @router.post(
     "/materi/{materi_id}/progres",
     response_model=ProgresResponse,
+    dependencies=[
+        Depends(require_feature(Feature.PENCATATAN_PROGRES)),
+    ],
     summary="Catat progres belajar pada sebuah materi (mahasiswa only)",
     description=(
         "Catat status dan persentase progres belajar materi. "
