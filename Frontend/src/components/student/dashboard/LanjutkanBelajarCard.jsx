@@ -3,22 +3,19 @@
 //   - memuat  -> kotak shimmer
 //   - kosong  -> maskot + "Belum ada materi yang dipelajari" + tombol Mulai Belajar
 //   - ada     -> thumbnail, judul, mata kuliah, progres, tombol Lanjutkan
+//
+// Progres memakai materi.persen_belajar (0-100, boleh desimal) dari backend.
+// Tombol Lanjutkan membuka halaman baca (/materi/:id) agar progres ikut tercatat.
 
 import { Link } from 'react-router-dom';
 import EmptyState from './Emptystate.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import SectionCard from './SectionCard.jsx';
 import { ASET } from './Assets.js';
-import { persenBelajar } from './helpers.js';
-import { catatProgres } from '../../../services/dashboardMahasiswaService.js';
+import { persenBelajar, formatPersen } from './helpers.js';
 import { ArrowRightIcon, DocumentIcon, PlayIcon } from '../StudentIcons.jsx';
 
 export default function LanjutkanBelajarCard({ materi = null, loading = false }) {
-  function handleLanjutkan() {
-    // Catat bahwa materi dibuka. Kegagalan pencatatan tidak boleh menghalangi.
-    catatProgres(materi.id, 'dilihat').catch(() => {});
-  }
-
   let isi;
 
   if (loading) {
@@ -42,7 +39,7 @@ export default function LanjutkanBelajarCard({ materi = null, loading = false })
       </div>
     );
   } else {
-    const persen = persenBelajar(materi.status_belajar);
+    const persen = persenBelajar(materi);
 
     isi = (
       <div className="sd-inner sd-lanjutkan">
@@ -56,19 +53,13 @@ export default function LanjutkanBelajarCard({ materi = null, loading = false })
 
           <div className="sd-progress-row sd-progress-row--lg">
             <ProgressBar value={persen} />
-            <span className="sd-progress-label">{persen}%</span>
+            <span className="sd-progress-label">{formatPersen(persen)}%</span>
           </div>
 
-          <a
-            className="sd-btn-lanjutkan"
-            href={materi.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleLanjutkan}
-          >
+          <Link className="sd-btn-lanjutkan" to={`/materi/${materi.id}`}>
             Lanjutkan
             <ArrowRightIcon />
-          </a>
+          </Link>
         </div>
       </div>
     );

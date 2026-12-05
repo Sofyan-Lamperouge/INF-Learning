@@ -19,6 +19,7 @@ export function getDashboardMahasiswa() {
 }
 
 // POST /materi/{id}/progres  body: { status: "dilihat" | "selesai" }
-export function catatProgres(materiId, status = 'dilihat') {
-  return api.post(`/materi/${materiId}/progres`, { status });
+export function catatProgres(materiId, status = 'dilihat', persen) {
+  const body = persen == null ? { status } : { status, persen };
+  return api.post(`/materi/${materiId}/progres`, body);
 }

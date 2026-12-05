@@ -8,6 +8,9 @@
 //  2. Posisi baca disimpan sebagai "jangkar" (nomor halaman + fraksi di dalam halaman).
 //     Saat lebar halaman atau tinggi area berubah (layar penuh, zoom, ubah ukuran jendela),
 //     posisi dikembalikan ke jangkar itu, sehingga pembaca tetap di halaman yang sama.
+//  3. [DIPERBAIKI] useRef/useEffect untuk zoom Ctrl+roda sebelumnya tertulis DI DALAM
+//     useEffect pemuat dokumen -> "Invalid hook call" -> halaman crash. Sekarang
+//     `waktuRoda` dideklarasikan di badan komponen dan effect zoom-nya berdiri sendiri.
 import {
   useCallback,
   useEffect,
@@ -17,7 +20,10 @@ import {
 } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.js?url";
-import { unduhBlob } from "../../../services/bacaMateriService.js";
+import {
+  unduhBlob,
+  catatProgresBaca,
+} from "../../../services/bacaMateriService.js";
 import {
   ScrollDownIcon,
   MinusIcon,
@@ -124,31 +130,12 @@ export default function PdfViewer({ materiId, namaFile }) {
   const memulihkan = useRef(false);
   const timerPulih = useRef(null);
   const rafScroll = useRef(0);
+  // Waktu terakhir zoom lewat Ctrl + roda (untuk membatasi lompatan beruntun saat cubit)
+  const waktuRoda = useRef(0);
 
   // Muat dokumen: file diambil dulu sebagai data (fetch), lalu diberikan ke pdf.js.
   // Cara ini sama dengan tombol Unduh dan tidak bergantung pada range-request.
   useEffect(() => {
-    // Ctrl + roda/cubitan di atas dokumen = zoom viewer (tetap dalam batas), bukan zoom browser
-    const waktuRoda = useRef(0);
-    useEffect(() => {
-      const el = area.current;
-      if (!el) return undefined;
-
-      const saatRoda = (e) => {
-        if (!e.ctrlKey) return;
-        e.preventDefault();
-        const sekarang = Date.now();
-        if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
-        waktuRoda.current = sekarang;
-        ubahZoom(e.deltaY < 0 ? 1 : -1);
-      };
-
-      // passive: false wajib agar preventDefault bekerja
-      el.addEventListener("wheel", saatRoda, { passive: false });
-      return () => el.removeEventListener("wheel", saatRoda);
-    }, [doc]);
-    
-    // Muat dokumen
     let batal = false;
     const ctrl = new AbortController();
     let task;
@@ -183,6 +170,29 @@ export default function PdfViewer({ materiId, namaFile }) {
     };
   }, [materiId]);
 
+  // Ctrl + roda/cubitan di atas dokumen = zoom viewer (tetap dalam batas), bukan zoom browser.
+  // Memakai setZoom dengan fungsi (z => ...), jadi tidak bergantung pada nilai zoom lama.
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return undefined;
+
+    const saatRoda = (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      const sekarang = Date.now();
+      if (sekarang - waktuRoda.current < 120) return; // cegah lompatan beruntun saat cubit
+      waktuRoda.current = sekarang;
+      const arah = e.deltaY < 0 ? 1 : -1;
+      setZoom((z) =>
+        Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z + arah * ZOOM_STEP)),
+      );
+    };
+
+    // passive: false wajib agar preventDefault bekerja
+    el.addEventListener("wheel", saatRoda, { passive: false });
+    return () => el.removeEventListener("wheel", saatRoda);
+  }, [doc]);
+
   // Ukur lebar area
   useEffect(() => {
     const el = area.current;
@@ -198,6 +208,38 @@ export default function PdfViewer({ materiId, namaFile }) {
     document.addEventListener("fullscreenchange", f);
     return () => document.removeEventListener("fullscreenchange", f);
   }, []);
+
+  // Lapor progres membaca: persen = halaman / total. Hanya dikirim saat naik, dengan jeda 1,5 dtk,
+  // dan sisa yang tertunda dikirim saat halaman ditutup.
+  const lapor = useRef({ tertinggi: 0, tertunda: null, timer: null });
+
+  const kirimTertunda = useCallback(() => {
+    const l = lapor.current;
+    clearTimeout(l.timer);
+    if (l.tertunda == null) return;
+    const nilai = l.tertunda;
+    l.tertunda = null;
+    catatProgresBaca(materiId, nilai).catch(() => {});
+  }, [materiId]);
+
+  useEffect(() => {
+    if (!total) return;
+    const persen = Math.round((halaman / total) * 1000) / 10;
+    const l = lapor.current;
+    if (persen <= l.tertinggi) return;
+    l.tertinggi = persen;
+    l.tertunda = persen;
+    clearTimeout(l.timer);
+    l.timer = setTimeout(kirimTertunda, 1500);
+  }, [halaman, total, kirimTertunda]);
+
+  useEffect(
+    () => () => {
+      kirimTertunda();
+      lapor.current = { tertinggi: 0, tertunda: null, timer: null };
+    },
+    [kirimTertunda],
+  );
 
   const lebarFit =
     lebarArea >= 720 ? lebarArea * 0.67 : Math.max(lebarArea - 56, 120);

@@ -1,5 +1,6 @@
 // src/components/student/StudentTopBar.jsx
 // Top bar mahasiswa: logo | menu (Beranda, Materi, Kuis) | kartu pengguna.
+// Layar <= 1000px (termasuk saat browser di-zoom besar): menu jadi dropdown lewat tombol garis tiga.
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -14,24 +15,56 @@ const NAV_ITEMS = [
   { to: '/kuis', label: 'Kuis' },
 ];
 
+// Ikon garis tiga / silang (inline SVG)
+function BurgerIcon({ terbuka }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      {terbuka ? (
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      ) : (
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
 export default function StudentTopBar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [fotoRusak, setFotoRusak] = useState(false);
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const [bantuanOpen, setBantuanOpen] = useState(false);
   const userRef = useRef(null);
+  const navRef = useRef(null);
+  const burgerRef = useRef(null);
 
-  // Tutup menu pengguna saat klik di luar atau tekan Escape.
+  // Pindah halaman -> dropdown menu ditutup.
+  useEffect(() => {
+    setNavOpen(false);
+  }, [pathname]);
+
+  // Tutup dropdown saat klik di luar atau tekan Escape.
   useEffect(() => {
     function handleClickOutside(event) {
       if (userRef.current && !userRef.current.contains(event.target)) {
         setMenuOpen(false);
       }
+      if (
+        navRef.current &&
+        !navRef.current.contains(event.target) &&
+        burgerRef.current &&
+        !burgerRef.current.contains(event.target)
+      ) {
+        setNavOpen(false);
+      }
     }
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        setNavOpen(false);
+      }
     }
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -56,7 +89,12 @@ export default function StudentTopBar() {
         INF<span>orm</span>
       </Link>
 
-      <nav className="sd-nav" aria-label="Menu utama">
+      <nav
+        id="sd-nav-menu"
+        ref={navRef}
+        className={`sd-nav${navOpen ? ' is-open' : ''}`}
+        aria-label="Menu utama"
+      >
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -77,7 +115,10 @@ export default function StudentTopBar() {
           className="sd-user-button"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => {
+            setMenuOpen((open) => !open);
+            setNavOpen(false);
+          }}
         >
           <span className="sd-avatar" aria-hidden="true">
             {user?.foto_url && !fotoRusak ? (
@@ -132,6 +173,22 @@ export default function StudentTopBar() {
           </div>
         )}
       </div>
+
+      {/* Tombol garis tiga: hanya tampil di layar <= 1000px (diatur di CSS) */}
+      <button
+        type="button"
+        ref={burgerRef}
+        className="sd-burger"
+        aria-label={navOpen ? 'Tutup menu' : 'Buka menu'}
+        aria-expanded={navOpen}
+        aria-controls="sd-nav-menu"
+        onClick={() => {
+          setNavOpen((open) => !open);
+          setMenuOpen(false);
+        }}
+      >
+        <BurgerIcon terbuka={navOpen} />
+      </button>
 
       {bantuanOpen && <BantuanModal onTutup={() => setBantuanOpen(false)} />}
     </header>

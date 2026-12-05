@@ -68,7 +68,8 @@ export default function BacaMateriPage() {
         // 404 = materi tidak ada / sudah dihapus / belum terbit -> halaman "tidak ditemukan".
         // Kegagalan lain (jaringan, server) memakai pesan error biasa, bukan "tidak ditemukan".
         if (err?.status === 404) setTidakDitemukan(true);
-        else setGalat(err?.message || "Materi gagal dimuat. Silakan coba lagi.");
+        else
+          setGalat(err?.message || "Materi gagal dimuat. Silakan coba lagi.");
         setMemuat(false);
       });
     return () => {
@@ -146,7 +147,11 @@ export default function BacaMateriPage() {
 
             <div className="bm-grid">
               {ADALAH_PDF(materi.jenis) ? (
-                <PdfViewer materiId={materi.id} namaFile={nama} />
+                <PdfViewer
+                  key={materi.id}
+                  materiId={materi.id}
+                  namaFile={nama}
+                />
               ) : materi.url_pratinjau ? (
                 <OfficeViewer
                   src={materi.url_pratinjau}

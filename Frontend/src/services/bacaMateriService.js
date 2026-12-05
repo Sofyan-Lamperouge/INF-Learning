@@ -130,3 +130,11 @@ export async function unduhBlob(id, signal, { segar = false } = {}) {
     clearTimeout(timer);
   }
 }
+
+// Laporkan progres membaca (persen 0–100, hanya naik di backend).
+export function catatProgresBaca(id, persen) {
+  return api.post(`/materi/${id}/progres`, {
+    status: persen >= 100 ? 'selesai' : 'dilihat',
+    persen,
+  });
+}
