@@ -18,7 +18,14 @@ def _persen(bagian: int, total: int) -> float:
     return round(bagian / total * 100, 1) if total else 0.0
 
 
-def _ke_materi_dashboard(materi: Materi, status_map: dict[int, str]) -> MateriDashboard:
+def _ke_materi_dashboard(
+    materi: Materi,
+    progres_map: dict[int, tuple[str, float]],
+) -> MateriDashboard:
+    status_belajar, persen_belajar = progres_map.get(
+        materi.id, ("belum", 0.0)
+    )
+
     return MateriDashboard(
         id=materi.id,
         judul=materi.judul,
@@ -27,17 +34,26 @@ def _ke_materi_dashboard(materi: Materi, status_map: dict[int, str]) -> MateriDa
         jenis=materi.jenis,
         url=materi.url,
         dibuat_pada=materi.dibuat_pada,
-        status_belajar=status_map.get(materi.id, "belum"),
+        status_belajar=status_belajar,
+        persen_belajar=persen_belajar,
     )
 
 
-def get_dashboard(db: Session, mhs: Pengguna) -> DashboardMahasiswaResponse:
-    status_map = crud_progres.map_status_by_materi(db, mhs.id)
+def get_dashboard(
+    db: Session,
+    mhs: Pengguna,
+) -> DashboardMahasiswaResponse:
+    progres_map = crud_progres.map_progres_by_materi(
+        db, mhs.id
+    )
 
     total_materi = crud_materi.count_terbit(db)
     dilihat, selesai = crud_progres.hitung_progres(db, mhs.id)
 
-    terbaru, _ = crud_materi.get_all(db, status="terbit", skip=0, limit=5)
+    terbaru, _ = crud_materi.get_all(
+        db, status="terbit", skip=0, limit=5
+    )
+
     lanjut = crud_progres.materi_terakhir_dilihat(db, mhs.id)
 
     return DashboardMahasiswaResponse(
@@ -54,17 +70,58 @@ def get_dashboard(db: Session, mhs: Pengguna) -> DashboardMahasiswaResponse:
             materi_selesai=selesai,
             persen_selesai=_persen(selesai, total_materi),
         ),
-        lanjutkan_belajar=_ke_materi_dashboard(lanjut, status_map) if lanjut else None,
-        materi_terbaru=[_ke_materi_dashboard(m, status_map) for m in terbaru],
+        lanjutkan_belajar=(
+            _ke_materi_dashboard(lanjut, progres_map)
+            if lanjut else None
+        ),
+        materi_terbaru=[
+            _ke_materi_dashboard(m, progres_map)
+            for m in terbaru
+        ],
         progres_mata_kuliah=[
-            ProgresMataKuliah(mata_kuliah=mk, total=t, selesai=s, persen=_persen(s, t))
-            for mk, t, s in crud_progres.progres_per_mata_kuliah(db, mhs.id)
+            ProgresMataKuliah(
+                mata_kuliah=mk,
+                total=t,
+                selesai=s,
+                persen=_persen(s, t),
+            )
+            for mk, t, s in crud_progres.progres_per_mata_kuliah(
+                db, mhs.id
+            )
         ],
     )
 
 
-def catat_progres(db: Session, mhs: Pengguna, materi_id: int, status_baru: str):
+def catat_progres(
+    db: Session,
+    mhs: Pengguna,
+    materi_id: int,
+    status_baru: str,
+    persen: float | None = None,
+):
     materi = crud_materi.get_by_id(db, materi_id)
+
     if not materi or materi.status != "terbit":
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Materi tidak ditemukan")
-    return crud_progres.upsert(db, mhs.id, materi_id, status_baru)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Materi tidak ditemukan",
+        )
+
+    # Status selesai selalu memiliki progres 100%.
+    if status_baru == "selesai":
+        persen = 100.0
+
+    # Kompatibilitas request tanpa parameter persen.
+    elif persen is None:
+        if materi.jenis.lower() in ("docx", "pptx"):
+            persen = 50.0
+        else:
+            persen = 0.0
+
+    return crud_progres.upsert(
+        db,
+        mhs.id,
+        materi_id,
+        status_baru,
+        persen,
+    )

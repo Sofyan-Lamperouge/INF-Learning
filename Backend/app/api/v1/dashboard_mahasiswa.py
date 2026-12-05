@@ -30,8 +30,13 @@ def dashboard_mahasiswa(
     "/materi/{materi_id}/progres",
     response_model=ProgresResponse,
     summary="Catat progres belajar pada sebuah materi (mahasiswa only)",
-    description="status 'dilihat' saat materi dibuka, 'selesai' saat ditandai selesai. "
-    "Status 'selesai' tidak akan turun kembali menjadi 'dilihat'.",
+    description=(
+        "Catat status dan persentase progres belajar materi. "
+        "Persentase bersifat opsional dengan rentang 0-100. "
+        "Persentase progres tidak dapat turun. "
+        "Persentase 100 atau status 'selesai' menandakan materi selesai. "
+        "Status 'selesai' tidak akan turun kembali menjadi 'dilihat'."
+    ),
 )
 def catat_progres(
     materi_id: int,
@@ -39,4 +44,10 @@ def catat_progres(
     db: Session = Depends(get_db),
     mhs: Pengguna = Depends(require_role("mahasiswa")),
 ):
-    return service.catat_progres(db, mhs, materi_id, data.status)
+    return service.catat_progres(
+        db,
+        mhs,
+        materi_id,
+        data.status,
+        data.persen,
+    )
