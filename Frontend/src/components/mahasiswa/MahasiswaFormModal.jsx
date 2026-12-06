@@ -10,6 +10,7 @@ import {
   POLA_NIM,
 } from "../../utils/mahasiswaStatus.js";
 import AngkatanSelect from "./AngkatanSelect.jsx";
+import { NIM_MAKS_LENGTH } from "../../utils/validators.js";
 import {
   bersihkanNama,
   validasiNama,
@@ -21,7 +22,7 @@ function validate(values, isEdit) {
 
   if (!isEdit && !POLA_NIM.test(values.nomor_induk.trim())) {
     errors.nomor_induk =
-      "Format NIM tidak sesuai. Gunakan 10 digit, contoh: 2488010001.";
+      "Format NIM tidak sesuai. Gunakan NIM resmi 10 atau 11 digit.";
   }
   const errNama = validasiNama(values.nama);
   if (errNama) errors.nama = errNama;
@@ -58,7 +59,7 @@ export default function MahasiswaFormModal({
     const { name } = event.target;
     let { value } = event.target;
     let petunjuk; // pesan bila ada karakter yang dibuang saat mengetik
-    if (name === "nomor_induk") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "nomor_induk") value = value.replace(/\D/g, "").slice(0, NIM_MAKS_LENGTH);
     if (name === "nama") {
       const bersih = bersihkanNama(value);
       if (bersih !== value) petunjuk = PESAN_FILTER_NAMA;

@@ -2,6 +2,7 @@
 
 import { MOCK_USERS, MOCK_MATERI } from './users.js';
 import { ApiError } from '../services/api.js';
+import { validateNim } from '../utils/validators.js';
 
 const DELAY = 800;
 
@@ -46,7 +47,7 @@ export async function mockRegister({ nim, password, konfirmasiPassword }) {  // 
   await delay(DELAY);
 
   // 1. Cek format NIM
-  if (!/^2\d88\d{6}$/.test(nim)) {
+  if (validateNim(nim)) {
     throw new ApiError('Format NIM tidak dikenali', 422);
   }
 

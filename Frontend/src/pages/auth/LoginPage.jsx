@@ -215,7 +215,7 @@ export default function LoginPage({ mode = "login" }) {
                   name="nim"
                   value={form.nim}
                   onChange={handleChange}
-                  placeholder="Contoh: 24880100XX"
+                  placeholder="NIM 10 atau 11 digit"
                   error={errors.nim}
                   required
                 />

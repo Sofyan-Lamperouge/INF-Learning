@@ -55,7 +55,7 @@ export function getAngkatanFilterOptions(awal = ANGKATAN_AWAL) {
 
 
 
-export const POLA_NIM = /^2\d88\d{6}$/;
+export { NIM_MAHASISWA_REGEX as POLA_NIM } from './validators.js';
 
 export function toFormValues(mahasiswa) {
   return {

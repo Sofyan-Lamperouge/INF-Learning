@@ -2,15 +2,15 @@
 // POLA NIM
 // ============================================================
 
-// NIM mahasiswa: 10 digit, diawali 2, lalu digit ke-3 dan ke-4 adalah 88
-// Contoh pola: 24880100XX — X berarti digit NIM sebenarnya.
-const NIM_MAHASISWA_REGEX = /^2\d88\d{6}$/;
+// NIM mahasiswa: format lama 10 digit atau format 2025/2026 11 digit.
+// Sinkron dengan app/core/validators.py pada backend.
+export const NIM_MAHASISWA_REGEX = /^(?:2[0-9]88[0-9]{6}|2[56]30[0-9]{7})$/;
+export const NIM_MAKS_LENGTH = 11;
 
 // NIM admin: ADM + 3 digit angka, contoh ADM001 atau ADM042
 const NIM_ADMIN_REGEX = /^ADM\d{3}$/;
 
-// Gabungan NIM mahasiswa dan admin untuk login
-const NIM_ANY_REGEX = /^(2\d88\d{6}|ADM\d{3})$/;
+
 
 // ============================================================
 // VALIDASI NIM — REGISTER MAHASISWA
@@ -24,7 +24,7 @@ export function validateNim(value) {
   }
 
   if (!NIM_MAHASISWA_REGEX.test(nim)) {
-    return 'Format salah! Contoh: 24880100XX';
+    return 'Format NIM salah! Gunakan NIM resmi 10 atau 11 digit.';
   }
 
   return '';
@@ -41,7 +41,7 @@ export function validateNimLogin(value) {
     return 'NIM wajib diisi!';
   }
 
-  if (!NIM_ANY_REGEX.test(nim)) {
+  if (!NIM_MAHASISWA_REGEX.test(nim) && !NIM_ADMIN_REGEX.test(nim)) {
     return 'Format username salah!';
   }
 

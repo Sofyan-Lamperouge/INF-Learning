@@ -195,7 +195,7 @@ export default function RegisterPage() {
                   name="nim"
                   value={form.nim}
                   onChange={handleChange}
-                  placeholder="Contoh: 24880100XX"
+                  placeholder="NIM 10 atau 11 digit"
                   error={touched.nim ? errors.nim : ''}
                   required
                 />
