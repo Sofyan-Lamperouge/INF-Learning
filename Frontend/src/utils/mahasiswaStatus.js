@@ -31,9 +31,14 @@ export function getAngkatanTone(year) {
 
 // Daftar tahun untuk dropdown angkatan (tahun ini ke belakang).
 // extraYear dipakai agar angkatan lama tetap muncul saat edit.
-export function getAngkatanOptions(extraYear = null, span = 10) {
+// Angkatan yang boleh dipilih di form: 2023 sampai tahun ini (otomatis bertambah tiap tahun).
+export const ANGKATAN_MIN_FORM = 2023;
+
+export function getAngkatanFormOptions(extraYear = null) {
   const now = new Date().getFullYear();
-  const years = Array.from({ length: span }, (_, i) => now - i);
+  const years = [];
+  for (let y = now; y >= ANGKATAN_MIN_FORM; y -= 1) years.push(y);
+  // Mahasiswa lama yang angkatannya < 2023 tetap tampil saat diedit (tidak mengosongkan datanya).
   const extra = Number(extraYear);
   if (extra && !years.includes(extra)) years.push(extra);
   return years.sort((a, b) => b - a);

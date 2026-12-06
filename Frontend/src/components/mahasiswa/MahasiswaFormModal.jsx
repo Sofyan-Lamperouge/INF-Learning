@@ -1,22 +1,31 @@
-import { useMemo, useState } from 'react';
-import MahasiswaModal, { ModalCloseButton, ModalHeader } from './MahasiswaModal.jsx';
+import { useMemo, useState } from "react";
+import MahasiswaModal, {
+  ModalCloseButton,
+  ModalHeader,
+} from "./MahasiswaModal.jsx";
 import {
-  getAngkatanOptions,
+  getAngkatanFormOptions,
   hasChanges,
   normalizeNama,
   POLA_NIM,
-} from '../../utils/mahasiswaStatus.js';
-import { bersihkanNama, validasiNama, PESAN_FILTER_NAMA } from '../../utils/validasiTeks.js';
+} from "../../utils/mahasiswaStatus.js";
+import AngkatanSelect from "./AngkatanSelect.jsx";
+import {
+  bersihkanNama,
+  validasiNama,
+  PESAN_FILTER_NAMA,
+} from "../../utils/validasiTeks.js";
 
 function validate(values, isEdit) {
   const errors = {};
 
   if (!isEdit && !POLA_NIM.test(values.nomor_induk.trim())) {
-    errors.nomor_induk = 'Format NIM tidak sesuai. Gunakan 10 digit, contoh: 2488010001.';
+    errors.nomor_induk =
+      "Format NIM tidak sesuai. Gunakan 10 digit, contoh: 2488010001.";
   }
   const errNama = validasiNama(values.nama);
   if (errNama) errors.nama = errNama;
-  if (!values.angkatan) errors.angkatan = 'Pilih angkatan terlebih dahulu.';
+  if (!values.angkatan) errors.angkatan = "Pilih angkatan terlebih dahulu.";
 
   return errors;
 }
@@ -32,16 +41,16 @@ export default function MahasiswaFormModal({
   initialValues,
   original = null,
   statusLocked = false,
-  error = '',
+  error = "",
   onSubmit,
   onClose,
 }) {
-  const isEdit = mode === 'edit';
+  const isEdit = mode === "edit";
   const [values, setValues] = useState(initialValues);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState("");
   const yearOptions = useMemo(
-    () => getAngkatanOptions(initialValues.angkatan),
+    () => getAngkatanFormOptions(initialValues.angkatan),
     [initialValues.angkatan],
   );
 
@@ -49,8 +58,8 @@ export default function MahasiswaFormModal({
     const { name } = event.target;
     let { value } = event.target;
     let petunjuk; // pesan bila ada karakter yang dibuang saat mengetik
-    if (name === 'nomor_induk') value = value.replace(/\D/g, '').slice(0, 10);
-    if (name === 'nama') {
+    if (name === "nomor_induk") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "nama") {
       const bersih = bersihkanNama(value);
       if (bersih !== value) petunjuk = PESAN_FILTER_NAMA;
       value = bersih;
@@ -58,7 +67,13 @@ export default function MahasiswaFormModal({
 
     setValues((current) => ({ ...current, [name]: value }));
     setFieldErrors((current) => ({ ...current, [name]: petunjuk }));
-    setFormError('');
+    setFormError("");
+  }
+
+  function handleAngkatan(value) {
+    setValues((current) => ({ ...current, angkatan: value }));
+    setFieldErrors((current) => ({ ...current, angkatan: undefined }));
+    setFormError("");
   }
 
   function handleSubmit(event) {
@@ -75,7 +90,9 @@ export default function MahasiswaFormModal({
     };
 
     if (isEdit && original && !hasChanges(cleaned, original)) {
-      setFormError('Belum ada perubahan data. Ubah salah satu data terlebih dahulu.');
+      setFormError(
+        "Belum ada perubahan data. Ubah salah satu data terlebih dahulu.",
+      );
       return;
     }
 
@@ -87,11 +104,11 @@ export default function MahasiswaFormModal({
       <ModalCloseButton onClick={onClose} />
       <ModalHeader
         id="mahasiswa-form-title"
-        title={isEdit ? 'Edit Mahasiswa' : 'Tambah Mahasiswa'}
+        title={isEdit ? "Edit Mahasiswa" : "Tambah Mahasiswa"}
         subtitle={
           isEdit
-            ? 'Perbarui data mahasiswa yang dipilih.'
-            : 'Lengkapi data mahasiswa untuk menambahkannya ke daftar.'
+            ? "Perbarui data mahasiswa yang dipilih."
+            : "Lengkapi data mahasiswa untuk menambahkannya ke daftar."
         }
       />
 
@@ -112,7 +129,9 @@ export default function MahasiswaFormModal({
             aria-invalid={Boolean(fieldErrors.nomor_induk)}
           />
           {fieldErrors.nomor_induk && (
-            <p className="mahasiswa-field-error" role="alert">{fieldErrors.nomor_induk}</p>
+            <p className="mahasiswa-field-error" role="alert">
+              {fieldErrors.nomor_induk}
+            </p>
           )}
         </div>
 
@@ -131,7 +150,9 @@ export default function MahasiswaFormModal({
             aria-invalid={Boolean(fieldErrors.nama)}
           />
           {fieldErrors.nama && (
-            <p className="mahasiswa-field-error" role="alert">{fieldErrors.nama}</p>
+            <p className="mahasiswa-field-error" role="alert">
+              {fieldErrors.nama}
+            </p>
           )}
         </div>
 
@@ -139,21 +160,17 @@ export default function MahasiswaFormModal({
           <label htmlFor="mhs-angkatan">
             Angkatan<span className="mahasiswa-required">*</span>
           </label>
-          <select
+          <AngkatanSelect
             id="mhs-angkatan"
-            name="angkatan"
-            className={`mahasiswa-select${values.angkatan ? '' : ' is-placeholder'}`}
             value={values.angkatan}
-            onChange={handleChange}
-            aria-invalid={Boolean(fieldErrors.angkatan)}
-          >
-            <option value="">Pilih angkatan</option>
-            {yearOptions.map((year) => (
-              <option key={year} value={String(year)}>{year}</option>
-            ))}
-          </select>
+            options={yearOptions}
+            onChange={handleAngkatan}
+            invalid={Boolean(fieldErrors.angkatan)}
+          />
           {fieldErrors.angkatan && (
-            <p className="mahasiswa-field-error" role="alert">{fieldErrors.angkatan}</p>
+            <p className="mahasiswa-field-error" role="alert">
+              {fieldErrors.angkatan}
+            </p>
           )}
         </div>
 
@@ -173,21 +190,31 @@ export default function MahasiswaFormModal({
             </select>
             {statusLocked && (
               <p className="mahasiswa-field-hint">
-                Status otomatis menjadi Aktif setelah mahasiswa melakukan registrasi.
+                Status otomatis menjadi Aktif setelah mahasiswa melakukan
+                registrasi.
               </p>
             )}
           </div>
         )}
 
         {(formError || error) && (
-          <p className="mahasiswa-modal-error" role="alert">{formError || error}</p>
+          <p className="mahasiswa-modal-error" role="alert">
+            {formError || error}
+          </p>
         )}
 
         <div className="mahasiswa-modal-actions">
-          <button type="button" className="mahasiswa-btn mahasiswa-btn--ghost" onClick={onClose}>
+          <button
+            type="button"
+            className="mahasiswa-btn mahasiswa-btn--ghost"
+            onClick={onClose}
+          >
             Batal
           </button>
-          <button type="submit" className="mahasiswa-btn mahasiswa-btn--primary">
+          <button
+            type="submit"
+            className="mahasiswa-btn mahasiswa-btn--primary"
+          >
             Simpan
           </button>
         </div>
