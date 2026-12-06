@@ -23,7 +23,7 @@ def _cek_kata_sandi_baru(v: str) -> str:
 
 
 class RegistrasiRequest(BaseModel):
-    nomor_induk: str = Field(..., min_length=10, max_length=10)
+    nomor_induk: str = Field(..., min_length=10, max_length=11)
     kata_sandi: str = Field(..., min_length=8, max_length=72)
     # Opsional. Jika dikirim, harus sama dengan kata_sandi.
     konfirmasi_kata_sandi: str | None = Field(None, min_length=8, max_length=72)

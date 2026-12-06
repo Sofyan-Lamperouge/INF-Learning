@@ -21,7 +21,7 @@ def _validasi_nama(v: str) -> str:
 
 
 class MahasiswaCreateRequest(BaseModel):
-    nomor_induk: str = Field(..., min_length=10, max_length=10)
+    nomor_induk: str = Field(..., min_length=10, max_length=11)
     nama: str = Field(..., min_length=3, max_length=100)
     angkatan: int | None = Field(None, ge=ANGKATAN_MIN, le=ANGKATAN_MAKS)
     # Opsional; dibutuhkan mahasiswa agar bisa memakai lupa kata sandi.
@@ -49,7 +49,7 @@ class MahasiswaUpdateRequest(BaseModel):
     `nomor_induk` hanya bisa diganti untuk akun yang belum diaktivasi (aturan di service).
     """
 
-    nomor_induk: str | None = Field(None, min_length=10, max_length=10)
+    nomor_induk: str | None = Field(None, min_length=10, max_length=11)
     nama: str | None = Field(None, min_length=3, max_length=100)
     angkatan: int | None = Field(None, ge=ANGKATAN_MIN, le=ANGKATAN_MAKS)
     # `email: null` atau "" mengosongkan email.

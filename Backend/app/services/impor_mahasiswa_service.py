@@ -107,7 +107,7 @@ def _alasan(exc: ValidationError) -> str:
     tipe = e["type"]
 
     if kolom == "nomor_induk" and tipe in ("string_too_short", "string_too_long"):
-        return "NIM harus 10 digit"
+        return "NIM harus 10 atau 11 digit"
     if kolom == "nama" and tipe == "string_too_short":
         return "Nama minimal 3 karakter"
     if kolom == "nama" and tipe == "string_too_long":

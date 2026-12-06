@@ -2,14 +2,14 @@
 
 import re
 
-# NIM mahasiswa: 10 digit, diawali "2", digit ke-3 dan ke-4 adalah "88". Contoh: 2488010071.
-POLA_NIM = re.compile(r"^2\d88\d{6}$")
+# NIM mahasiswa: format lama 10 digit, atau format 2025/2026 11 digit.
+POLA_NIM = re.compile(r"^(?:2[0-9]88[0-9]{6}|2[56]30[0-9]{7})$")
 
 
 def validasi_nim(nilai: str) -> str:
     """Buang spasi di tepi lalu pastikan formatnya NIM mahasiswa. Dipakai di validator pydantic."""
     nilai = nilai.strip()
-    if not POLA_NIM.match(nilai):
+    if not POLA_NIM.fullmatch(nilai):
         raise ValueError("Format NIM tidak dikenali")
     return nilai
 
